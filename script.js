@@ -260,10 +260,23 @@ function selectedItems() {
   return [...state.selectedItems.values()];
 }
 
+function compareTitles(a, b) {
+  const sa = Array.from(String(a == null ? "" : a).trim().toLowerCase());
+  const sb = Array.from(String(b == null ? "" : b).trim().toLowerCase());
+  const len = Math.min(sa.length, sb.length);
+  for (let i = 0; i < len; i++) {
+    const d = sa[i].codePointAt(0) - sb[i].codePointAt(0);
+    if (d !== 0) return d;
+  }
+  return sa.length - sb.length;
+}
+
 function getSelectedItemsByCategory() {
   const grouped = [];
   for (const category of state.categories) {
-    const items = selectedItems().filter((item) => item.category === category);
+    const items = selectedItems()
+      .filter((item) => item.category === category)
+      .sort((a, b) => compareTitles(a.title, b.title));
     if (items.length > 0) grouped.push({ category, items });
   }
   return grouped;

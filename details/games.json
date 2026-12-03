@@ -59234,7 +59234,7 @@
       "matchScore": 1
     },
     "games/Phantom Blade Zero {HV}.jpg": {
-      "title": "Phantom Blade Zero {HV}",
+      "title": "Phantom Blade Zero",
       "canonicalTitle": "Phantom Blade Zero",
       "type": "game",
       "developer": "S-Game",
@@ -59257,19 +59257,15 @@
       "summaryEn": "Phantom Blade Zero is a fast-paced action role-playing game developed by S-Game. Set in a dark fantasy universe blending Chinese martial arts with steampunk aesthetics (Kung-Fu Punk), players step into the shoes of Soul, an elite assassin framed for the murder of his leader. Critically wounded, a mystic cure grants him just 66 days to live, launching him into a relentless race against time to uncover the truth and battle formidable foes before his time expires.",
       "requirements": {
         "minimum": {
-          "os": "Windows 10 64-bit",
           "cpu": "Intel Core i5-8400 أو AMD Ryzen 5 2600",
           "ram": "16 GB",
           "gpu": "NVIDIA GeForce GTX 1070 (8 GB) أو AMD Radeon RX 5600 XT",
-          "directx": "الإصدار 12",
           "storage": "120 GB SSD مساحة متوفرة"
         },
         "recommended": {
-          "os": "Windows 10 / 11 64-bit",
           "cpu": "Intel Core i7-10700K أو AMD Ryzen 7 3700X",
           "ram": "16 GB / 32 GB",
           "gpu": "NVIDIA GeForce RTX 3070 (8 GB) أو AMD Radeon RX 6800 XT",
-          "directx": "الإصدار 12",
           "storage": "120 GB SSD مساحة متوفرة"
         }
       },
