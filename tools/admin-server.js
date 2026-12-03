@@ -29,6 +29,11 @@ const BANNER_XLSX = path.join(ROOT, "banner", "source.xlsx");
 const BANNER_JSON = path.join(ROOT, "banner", "data.json");
 const ADMIN_HTML = path.join(__dirname, "admin.html");
 
+// Site assets use a ?v=<version> query so a fresh deploy bypasses the
+// GitHub Pages CDN cache (max-age=600). The publish button bumps it for us.
+const CACHE_VERSION_FILES = ["index.html", "item.html", "script.js", "item.js"];
+const CACHE_VERSION_RE = /(\?v=)\d+/g;
+
 const PORT = Number(process.env.ADMIN_PORT || 3002);
 
 const MIME_TYPES = {
@@ -776,11 +781,32 @@ async function getGitStatus() {
   };
 }
 
+function bumpCacheVersion() {
+  const version = String(Date.now());
+  const changed = [];
+  for (const rel of CACHE_VERSION_FILES) {
+    const file = path.join(ROOT, rel);
+    if (!fs.existsSync(file)) continue;
+    const before = fs.readFileSync(file, "utf8");
+    const after = before.replace(CACHE_VERSION_RE, `$1${version}`);
+    if (after !== before) {
+      fs.writeFileSync(file, after);
+      changed.push(rel);
+    }
+  }
+  return changed;
+}
+
 async function publishToGitHub(commitMessage) {
   const status = await getGitStatus();
   if (!status.hasChanges) {
     return { ok: true, pushed: false, message: "لا توجد تغييرات جديدة للرفع على GitHub." };
   }
+
+  // Give every published asset a new URL so the CDN cannot serve a stale copy.
+  bumpCacheVersion();
+  const finalStatus = await getGitStatus();
+
   await runGit(["add", "-A"]);
   const msg = String(commitMessage || "").trim() || "Update Drive Deals content via Admin UI";
   await runGit(["commit", "-m", msg]);
@@ -789,8 +815,8 @@ async function publishToGitHub(commitMessage) {
     ok: true,
     pushed: true,
     branch: status.branch,
-    changedCount: status.changedCount,
-    message: `تم رفع ${status.changedCount} تغيير/ملف على GitHub (${status.branch}) بنجاح!`,
+    changedCount: finalStatus.changedCount,
+    message: `تم رفع ${finalStatus.changedCount} تغيير/ملف على GitHub (${status.branch}) بنجاح!`,
   };
 }
 
@@ -896,4 +922,10 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, loadAllData, rebuildLibraryJson, rebuildBannerJson };
+module.exports = {
+  server,
+  loadAllData,
+  rebuildLibraryJson,
+  rebuildBannerJson,
+  bumpCacheVersion,
+};
