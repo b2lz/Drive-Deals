@@ -59393,6 +59393,281 @@
       "confidence": "high",
       "source": "official+manual",
       "needsRequirements": false
+    },
+    "games/Astro BotPS5 recompiled.jpg": {
+      "title": "Astro BotPS5 recompiled",
+      "type": "game",
+      "releaseDate": "2024-09-06",
+      "summaryAr": "مغامرة منصات ثلاثية الأبعاد مبهجة ينطلق فيها الروبوت الصغير أسترو عبر مجرات متنوعة لإنقاذ طاقمه المفقود وإعادة بناء سفينته الأم مستغلاً قدرات وحدة التحكم التفاعلية في عوالم مليئة بالإبداع.",
+      "developer": "Team Asobi",
+      "publisher": "Sony Interactive Entertainment",
+      "genres": [
+        "منصات",
+        "مغامرات"
+      ],
+      "platforms": [
+        "PlayStation 5"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ]
+    },
+    "games/Demons Souls remake.jpg": {
+      "title": "Demons Souls remake",
+      "type": "game",
+      "releaseDate": "2020-11-12",
+      "summaryAr": "إعادة إحياء كاملة للعبة تقمص الأدوار والحركة الكلاسيكية في مملكة بوليتاريا المظلمة، حيث يواجه اللاعبون وحوشاً مرعبة وتحديات قاسية لكسر لعنة الضباب القاتل واستعادة توازن العالم.",
+      "developer": "Bluepoint Games",
+      "publisher": "Sony Interactive Entertainment",
+      "genres": [
+        "تقمص أدوار وحركة",
+        "فانتازيا مظلمة"
+      ],
+      "platforms": [
+        "PlayStation 5"
+      ],
+      "modes": [
+        "لاعب واحد",
+        "متعدد اللاعبين"
+      ]
+    },
+    "games/Giggleland.jpg": {
+      "title": "Giggleland",
+      "type": "game",
+      "releaseDate": "2026-10-26",
+      "summaryAr": "تجربة رعب نفسي من منظور الشخص الأول تستيقظ فيها الفتاة تولي وحيدة ليلاً داخل مدينة ملاهٍ مهجورة وغامضة، لتبدأ رحلة محفوفة بالتوتر للبحث عن والدها وكشف أسرار المكان.",
+      "developer": "Hooked",
+      "publisher": "Gamincat, Inc.",
+      "genres": [
+        "رعب نفسي",
+        "مغامرات",
+        "مستقلة"
+      ],
+      "platforms": [
+        "PC"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i3 2.00 GHz أو ما يعادله من AMD",
+          "ram": "4 GB",
+          "gpu": "NVIDIA GeForce 450 (1 GB VRAM)",
+          "storage": "25 GB"
+        }
+      }
+    },
+    "games/Grand Theft Auto VI.jpg": {
+      "title": "Grand Theft Auto VI",
+      "type": "game",
+      "releaseDate": "2026-11-19",
+      "summaryAr": "ملحمة جريمة وعالم مفتوح تدور أحداثها في ولاية ليونيدا النابضة بالحياة ومدينة فايس سيتي، حيث يتابع اللاعبون قصة الثنائي لوسيا وجيسون وسط صراعات العصابات ومطاردات الشرطة.",
+      "developer": "Rockstar Games",
+      "publisher": "Rockstar Games",
+      "genres": [
+        "أكشن ومغامرات",
+        "عالم مفتوح"
+      ],
+      "platforms": [
+        "PlayStation 5",
+        "Xbox Series X/S"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ]
+    },
+    "games/grim II.jpg": {
+      "title": "grim II",
+      "type": "game",
+      "releaseDate": "2026-03-31",
+      "summaryAr": "لعبة مترويدفينيا وتقمص أدوار سريالية تتقمص فيها كائناً قادراً على امتصاص الأعداء وصنع قوالب قتالية منهم لاستكشاف عالم غريب مصنوع من الأظافر المطلية والمزهريات العملاقة.",
+      "developer": "Clover Bite",
+      "publisher": "Kwalee",
+      "genres": [
+        "مترويدفينيا",
+        "تقمص أدوار وحركة",
+        "مستقلة"
+      ],
+      "platforms": [
+        "PC",
+        "PlayStation 5",
+        "Xbox Series X/S"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-6600K / AMD Ryzen 3 1200",
+          "ram": "8 GB",
+          "gpu": "Nvidia GeForce GT 1030 / AMD Radeon RX 550",
+          "storage": "20 GB"
+        },
+        "recommended": {
+          "cpu": "Intel Core i5-8400 / AMD Ryzen 5 1600X",
+          "ram": "8 GB",
+          "gpu": "Nvidia GeForce GTX 1050 / AMD Radeon R9 720X",
+          "storage": "20 GB"
+        }
+      }
+    },
+    "games/Infamous Second Son recompiled.jpg": {
+      "title": "Infamous Second Son recompiled",
+      "type": "game",
+      "releaseDate": "2014-03-21",
+      "summaryAr": "مغامرة أكشن في عالم مفتوح بمدينة سياتل يكتسب فيها الشاب المتمرد ديلسن رو قدرات خارقة تمكنه من امتصاص عناصر كالدخان والنيون لمواجهة إدارة الحماية الموحدة وتحديد مصيره الأخلاقي.",
+      "developer": "Sucker Punch Productions",
+      "publisher": "Sony Computer Entertainment",
+      "genres": [
+        "أكشن ومغامرات",
+        "عالم مفتوح"
+      ],
+      "platforms": [
+        "PlayStation 4"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ]
+    },
+    "games/SAVE AMANI.jpg": {
+      "title": "SAVE AMANI",
+      "type": "game",
+      "releaseDate": "2026-10-02",
+      "summaryAr": "مغامرة إنسانية مؤثرة تدور وسط ويلات الحرب، حيث يرافق اللاعبون الطفلة أماني ويساعدونها في حل الألغاز وتجاوز المخاطر للهروب نحو الأمان والبحث عن السلام.",
+      "developer": "SPIRIT3D",
+      "publisher": "SPIRIT3D",
+      "genres": [
+        "مغامرات",
+        "ألغاز",
+        "مستقلة"
+      ],
+      "platforms": [
+        "PC",
+        "macOS"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-2300 / AMD FX-4350",
+          "ram": "8 GB",
+          "gpu": "Nvidia GeForce GTX 760 / AMD R7 260x",
+          "storage": "8 GB"
+        },
+        "recommended": {
+          "cpu": "Intel Core i7-3770 / AMD FX-8350",
+          "ram": "16 GB",
+          "gpu": "Nvidia GeForce GTX 980 / AMD R9 290X",
+          "storage": "8 GB"
+        }
+      }
+    },
+    "games/Shadow of the Colossus.jpg": {
+      "title": "Shadow of the Colossus",
+      "type": "game",
+      "releaseDate": "2018-02-06",
+      "summaryAr": "رحلة ملحمية شاعرية يجوب فيها الشاب واندر أرضاً محرمة شاسعة على صهوة جواده آغرو لإسقاط ستة عشر عملاقاً مهيباً أملاً في إعادة الحياة لفتاة غائبة عن الوعي.",
+      "developer": "Bluepoint Games",
+      "publisher": "Sony Interactive Entertainment",
+      "genres": [
+        "أكشن ومغامرات",
+        "ألغاز"
+      ],
+      "platforms": [
+        "PlayStation 4"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ]
+    },
+    "games/STAR WARS - Galactic Racer.jpg": {
+      "title": "STAR WARS - Galactic Racer",
+      "type": "game",
+      "releaseDate": "2026-10-06",
+      "summaryAr": "سباقات فائقة السرعة وعالية المخاطر في أرجاء مجرة حرب النجوم بعد سقوط الإمبراطورية، حيث يتنافس المتسابقون في دوري المجرة السري بمركبات قابلة للتخصيص عبر كواكب متنوعة.",
+      "developer": "Fuse Games",
+      "publisher": "Secret Mode",
+      "genres": [
+        "سباقات",
+        "أكشن"
+      ],
+      "platforms": [
+        "PC",
+        "PlayStation 5",
+        "Xbox Series X/S"
+      ],
+      "modes": [
+        "لاعب واحد",
+        "متعدد اللاعبين"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-8400 / AMD Ryzen 5 2600",
+          "ram": "12 GB",
+          "gpu": "Nvidia RTX 2060 / Intel Arc A580 / AMD Radeon RX 5600 XT 6GB",
+          "storage": "50 GB"
+        },
+        "recommended": {
+          "cpu": "Intel Core i7-10700 / AMD Ryzen 7 3700X",
+          "ram": "16 GB",
+          "gpu": "Nvidia GeForce RTX 3060 Ti / Intel Arc B580 / AMD Radeon RX 6700 XT",
+          "storage": "50 GB"
+        }
+      }
+    },
+    "games/The Legend of Zelda - Ocarina of Time remake.jpg": {
+      "title": "The Legend of Zelda - Ocarina of Time remake",
+      "type": "game",
+      "releaseDate": "2026-11-05",
+      "summaryAr": "إعادة بناء حديثة للأسطورة الكلاسيكية ينطلق فيها البطل لينك برفقة الجنية نافي عبر الزمن لإنقاذ مملكة هايرول من طغيان غانوندورف باستخدام سيفه وألحان الأوكارينا السحرية.",
+      "developer": "Nintendo EPD",
+      "publisher": "Nintendo",
+      "genres": [
+        "أكشن ومغامرات"
+      ],
+      "platforms": [
+        "Nintendo Switch 2"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ]
+    },
+    "games/VOID-BREAKER.jpg": {
+      "title": "VOID-BREAKER",
+      "type": "game",
+      "releaseDate": "2026-11-04",
+      "summaryAr": "لعبة تصويب روغلايت سريعة الإيقاع من منظور الشخص الأول يقاتل فيها اللاعبون آلات لا ترحم يديرها ذكاء اصطناعي معادٍ، مع نظام تعديل أسلحة عميق وتدمير شامل للبيئة.",
+      "developer": "Stubby Games",
+      "publisher": "Playstack",
+      "genres": [
+        "تصويب منظور الشخص الأول",
+        "روغلايت",
+        "أكشن"
+      ],
+      "platforms": [
+        "PC",
+        "PlayStation 5",
+        "Xbox Series X/S"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-4590 / AMD FX 8350",
+          "ram": "8 GB",
+          "gpu": "NVIDIA GTX 970 / AMD Radeon R9 290",
+          "storage": "14 GB"
+        },
+        "recommended": {
+          "cpu": "Intel Core i5 8400 / AMD Ryzen 5 2600",
+          "ram": "16 GB",
+          "gpu": "NVIDIA RTX 2070 / AMD Radeon RX 5700 XT",
+          "storage": "14 GB"
+        }
+      }
     }
   }
 }
