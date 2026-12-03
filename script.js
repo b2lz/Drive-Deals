@@ -1094,12 +1094,15 @@ function calculateTotal() {
 }
 
 function formatSize(sizeGB) {
-  const rounded = Math.round(sizeGB * 10) / 10;
+  const rounded = Math.round(sizeGB * 100) / 100;
   if (rounded >= 1000) {
     const tb = rounded / 1000;
     return `${Number.isInteger(tb) ? tb : tb.toFixed(1)} TB`;
   }
-  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} GB`;
+  const value = Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+  return `${value} GB`;
 }
 
 /**
