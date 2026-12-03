@@ -41880,15 +41880,13 @@
           "cpu": "Intel Core i3-2120 (3.3 GHz)/AMD FX-4100 X4 (3.6 GHz)",
           "ram": "ذاكرة الوصول العشوائي 8‏ GB",
           "gpu": "2 GB, GeForce GTX 660/Radeon HD 7870، سعة",
-          "storage": "مساحة متوفرة قدرها 50‏ GB",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت • نظام التشغيل *: Windows 7/8/10 (64 bits)"
+          "storage": "مساحة متوفرة قدرها 50‏ GB"
         },
         "recommended": {
           "cpu": "Intel Core i5-4690 (3.5 GHz)/AMD FX-8300 (3.3 GHz)",
           "ram": "ذاكرة الوصول العشوائي 16‏ GB",
           "gpu": "4 GB, GeForce GTX 970/Radeon RX 480، سعة",
-          "storage": "مساحة متوفرة قدرها 50‏ GB",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت • نظام التشغيل *: Windows 7/8/10 (64 bits)"
+          "storage": "مساحة متوفرة قدرها 50‏ GB"
         }
       },
       "extra": {
