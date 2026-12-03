@@ -59231,56 +59231,6 @@
       "steamAppId": 1285190,
       "matchScore": 1
     },
-    "games/Phantom Blade Zero {HV}.jpg": {
-      "title": "Phantom Blade Zero.",
-      "canonicalTitle": "Phantom Blade Zero",
-      "type": "game",
-      "developer": "S-Game",
-      "publisher": "S-Game / Cruel Man Studio",
-      "releaseDate": "2026",
-      "platforms": [
-        "PC",
-        "PlayStation 5"
-      ],
-      "genres": [
-        "أكشن وتقمص أدوار",
-        "سولزلایک",
-        "فنون قتالية (Kung-Fu Punk)"
-      ],
-      "modes": [
-        "لاعب واحد"
-      ],
-      "engine": "Unreal Engine 5",
-      "summaryAr": "Phantom Blade Zero هي لعبة أكشن وتقمص أدوار ملحمية سريعة الوتيرة بتصميم مستوحى من فنون الدفاع عن النفس الصينية وجماليات الستيمبانك الخيالية المظلمة (Kung-Fu Punk). يتحكم اللاعب في المحارب \"سول\" (Soul)، وهو قاتل نخبوي خبير تم تلفيق تهمة اغتيال قائد منظمته إليه، وأصيب بجروح قاتلة استدعت علاجه بسحر غامض يبقيه على قيد الحياة لمدة 66 يوماً فقط، ليخوض سباقاً دموياً مع الزمن ومواجهة قوى مظلمة وكشف المؤامرة قبل فوات الأوان.",
-      "summaryEn": "Phantom Blade Zero is a fast-paced action role-playing game developed by S-Game. Set in a dark fantasy universe blending Chinese martial arts with steampunk aesthetics (Kung-Fu Punk), players step into the shoes of Soul, an elite assassin framed for the murder of his leader. Critically wounded, a mystic cure grants him just 66 days to live, launching him into a relentless race against time to uncover the truth and battle formidable foes before his time expires.",
-      "requirements": {
-        "minimum": {
-          "cpu": "Intel Core i5-8400 أو AMD Ryzen 5 2600",
-          "ram": "16 GB",
-          "gpu": "NVIDIA GeForce GTX 1070 (8 GB) أو AMD Radeon RX 5600 XT",
-          "storage": "120 GB SSD مساحة متوفرة"
-        },
-        "recommended": {
-          "cpu": "Intel Core i7-10700K أو AMD Ryzen 7 3700X",
-          "ram": "16 GB / 32 GB",
-          "gpu": "NVIDIA GeForce RTX 3070 (8 GB) أو AMD Radeon RX 6800 XT",
-          "storage": "120 GB SSD مساحة متوفرة"
-        }
-      },
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://pbzero.s-game.com"
-        },
-        {
-          "label": "PlayStation Store",
-          "url": "https://store.playstation.com/concept/10008436"
-        }
-      ],
-      "confidence": "high",
-      "source": "official+manual",
-      "needsRequirements": false
-    },
     "games/Call of Duty - MW4.jpg": {
       "title": "Call of Duty - MW4",
       "canonicalTitle": "Call of Duty: Modern Warfare (MW4)",
@@ -59396,6 +59346,56 @@
       ],
       "confidence": "high",
       "source": "manual",
+      "needsRequirements": false
+    },
+    "games/Phantom Blade Zero .jpg": {
+      "title": "Phantom Blade Zero",
+      "canonicalTitle": "Phantom Blade Zero",
+      "type": "game",
+      "developer": "S-Game",
+      "publisher": "S-Game / Cruel Man Studio",
+      "releaseDate": "2026",
+      "platforms": [
+        "PC",
+        "PlayStation 5"
+      ],
+      "genres": [
+        "أكشن وتقمص أدوار",
+        "سولزلایک",
+        "فنون قتالية (Kung-Fu Punk)"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ],
+      "engine": "Unreal Engine 5",
+      "summaryAr": "Phantom Blade Zero هي لعبة أكشن وتقمص أدوار ملحمية سريعة الوتيرة بتصميم مستوحى من فنون الدفاع عن النفس الصينية وجماليات الستيمبانك الخيالية المظلمة (Kung-Fu Punk). يتحكم اللاعب في المحارب \"سول\" (Soul)، وهو قاتل نخبوي خبير تم تلفيق تهمة اغتيال قائد منظمته إليه، وأصيب بجروح قاتلة استدعت علاجه بسحر غامض يبقيه على قيد الحياة لمدة 66 يوماً فقط، ليخوض سباقاً دموياً مع الزمن ومواجهة قوى مظلمة وكشف المؤامرة قبل فوات الأوان.",
+      "summaryEn": "Phantom Blade Zero is a fast-paced action role-playing game developed by S-Game. Set in a dark fantasy universe blending Chinese martial arts with steampunk aesthetics (Kung-Fu Punk), players step into the shoes of Soul, an elite assassin framed for the murder of his leader. Critically wounded, a mystic cure grants him just 66 days to live, launching him into a relentless race against time to uncover the truth and battle formidable foes before his time expires.",
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-8400 أو AMD Ryzen 5 2600",
+          "ram": "16 GB",
+          "gpu": "NVIDIA GeForce GTX 1070 (8 GB) أو AMD Radeon RX 5600 XT",
+          "storage": "120 GB SSD مساحة متوفرة"
+        },
+        "recommended": {
+          "cpu": "Intel Core i7-10700K أو AMD Ryzen 7 3700X",
+          "ram": "16 GB / 32 GB",
+          "gpu": "NVIDIA GeForce RTX 3070 (8 GB) أو AMD Radeon RX 6800 XT",
+          "storage": "120 GB SSD مساحة متوفرة"
+        }
+      },
+      "links": [
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://pbzero.s-game.com"
+        },
+        {
+          "label": "PlayStation Store",
+          "url": "https://store.playstation.com/concept/10008436"
+        }
+      ],
+      "confidence": "high",
+      "source": "official+manual",
       "needsRequirements": false
     }
   }
