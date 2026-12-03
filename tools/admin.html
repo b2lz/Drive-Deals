@@ -558,10 +558,10 @@
       <form id="addForm" class="form-grid">
         <div>
           <div class="dropzone" id="addDropzone">
-            <input type="file" id="addFileInput" accept="image/*" hidden />
+            <input type="file" id="addFileInput" accept="image/*,.ico" hidden />
             <div class="dropzone-hint" id="addPreviewBox">
               <strong>🖼️ اسحب الصورة هنا أو اضغط للاختيار</strong>
-              <span>يفضل صيغة JPG أو PNG<br />هيتم حفظها تلقائياً في مجلد القسم</span>
+              <span>يفضل صيغة JPG أو PNG<br />ملفات ICO بتتحول تلقائياً لـ JPG قبل الحفظ في مجلد القسم</span>
             </div>
           </div>
         </div>
@@ -717,10 +717,10 @@
         </div>
 
         <div class="dropzone" id="bulkDropzone" style="min-height:140px;margin-bottom:16px;">
-          <input type="file" id="bulkFileInput" accept="image/*" multiple hidden />
+          <input type="file" id="bulkFileInput" accept="image/*,.ico" multiple hidden />
           <div class="dropzone-hint">
             <strong>🖼️ اسحب مجموعة صور هنا أو اضغط لاختيار عدة صور معاً</strong>
-            <span>كل صورة هتتضاف كسطر في الجدول تحت، وتقدر تعدل الاسم والسنة والحجم لكل عنصر</span>
+            <span>كل صورة هتتضاف كسطر في الجدول تحت، وتقدر تعدل الاسم والسنة والحجم لكل عنصر<br />ملفات ICO بتتحول تلقائياً لـ JPG</span>
           </div>
         </div>
 
@@ -813,8 +813,8 @@
           <input type="text" id="editImageName" required />
         </div>
         <div class="field full">
-          <label for="editFileInput">تغيير الصورة (اختياري)</label>
-          <input type="file" id="editFileInput" accept="image/*" />
+          <label for="editFileInput">تغيير الصورة (اختياري — ملف ICO يتحول تلقائياً لـ JPG)</label>
+          <input type="file" id="editFileInput" accept="image/*,.ico" />
         </div>
         <details class="details-box" id="editDetailsBox">
           <summary>📝 تعديل التفاصيل الكاملة</summary>
@@ -943,6 +943,74 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    function getFileExtension(name) {
+      const match = String(name || "").match(/(\.[^.]+)$/);
+      return match ? match[1].toLowerCase() : ".jpg";
+    }
+
+    function isIcoFile(file) {
+      if (!file) return false;
+      const type = String(file.type || "").toLowerCase();
+      return (
+        type === "image/x-icon" ||
+        type === "image/vnd.microsoft.icon" ||
+        /\.ico$/i.test(file.name)
+      );
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const comma = String(dataUrl).indexOf(",");
+      const meta = String(dataUrl).slice(0, comma);
+      const mime = (meta.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+      const binary = atob(String(dataUrl).slice(comma + 1));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    // Convert .ico to .jpg in the browser so the server receives a real JPG.
+    // The dark background keeps transparent icon pixels from turning into ugly black.
+    function icoToJpegFile(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const width = img.naturalWidth || img.width;
+            const height = img.naturalHeight || img.height;
+            if (!width || !height) throw new Error("تعذّر قراءة أبعاد ملف الـ ICO.");
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#040711";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+            const name = file.name.replace(/\.ico$/i, "") + ".jpg";
+            resolve(new File([dataUrlToBlob(dataUrl)], name, { type: "image/jpeg" }));
+          } catch (err) {
+            reject(err);
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("تعذّر فتح ملف الـ ICO."));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function prepareImageFile(file) {
+      if (!file) return null;
+      if (!isIcoFile(file)) return file;
+      const converted = await icoToJpegFile(file);
+      showToast(`تم تحويل ${file.name} إلى ${converted.name} بصيغة JPG تلقائياً.`);
+      return converted;
     }
 
     async function refreshGitStatus() {
@@ -1252,18 +1320,23 @@
 
     async function handlePickedFile(file) {
       if (!file) return;
-      const extMatch = file.name.match(/(\.[^.]+)$/);
-      state.pickedFileExt = extMatch ? extMatch[1].toLowerCase() : ".jpg";
-      state.addImageBase64 = await fileToBase64(file);
-      const preview = $("addPreviewBox");
-      preview.innerHTML = `<img src="${state.addImageBase64}" alt="preview" />`;
+      try {
+        const prepared = await prepareImageFile(file);
+        if (!prepared) return;
+        state.pickedFileExt = getFileExtension(prepared.name);
+        state.addImageBase64 = await fileToBase64(prepared);
+        const preview = $("addPreviewBox");
+        preview.innerHTML = `<img src="${state.addImageBase64}" alt="preview" />`;
 
-      if (!$("addTitle").value.trim()) {
-        $("addTitle").value = file.name.replace(/\.[^.]+$/, "");
-      }
-      if (!state.imageNameManuallyEdited) {
-        const clean = sanitizeFilenameFromTitle($("addTitle").value);
-        $("addImageName").value = clean ? clean + state.pickedFileExt : file.name;
+        if (!$("addTitle").value.trim()) {
+          $("addTitle").value = prepared.name.replace(/\.[^.]+$/, "");
+        }
+        if (!state.imageNameManuallyEdited) {
+          const clean = sanitizeFilenameFromTitle($("addTitle").value);
+          $("addImageName").value = clean ? clean + state.pickedFileExt : prepared.name;
+        }
+      } catch (err) {
+        showToast(`تعذّر تجهيز الصورة: ${err.message}`, true);
       }
     }
 
@@ -1583,7 +1656,20 @@ ${itemsList}
 
     $("editFileInput").addEventListener("change", async (e) => {
       const f = e.target.files[0];
-      if (f) state.editImageBase64 = await fileToBase64(f);
+      if (!f) return;
+      try {
+        const prepared = await prepareImageFile(f);
+        if (!prepared) return;
+        state.editImageBase64 = await fileToBase64(prepared);
+        // Keep the stored filename in sync with the converted JPG.
+        if (isIcoFile(f)) {
+          const current = $("editImageName").value.trim();
+          const baseName = current.replace(/\.[^.]+$/, "") || prepared.name.replace(/\.[^.]+$/, "");
+          $("editImageName").value = baseName + ".jpg";
+        }
+      } catch (err) {
+        showToast(`تعذّر تجهيز الصورة: ${err.message}`, true);
+      }
     });
 
     $("editForm").addEventListener("submit", async (e) => {
@@ -1713,27 +1799,37 @@ ${itemsList}
     }
 
     async function handleBulkFiles(fileList) {
-      const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+      const files = Array.from(fileList || []).filter(
+        (f) => isIcoFile(f) || String(f.type || "").startsWith("image/")
+      );
       if (!files.length) return;
+      const added = [];
       for (const file of files) {
-        const extMatch = file.name.match(/(\.[^.]+)$/);
-        const ext = extMatch ? extMatch[1].toLowerCase() : ".jpg";
-        const title = file.name.replace(/\.[^.]+$/, "");
-        const imageBase64 = await fileToBase64(file);
-        state.bulkItems.push({
-          title,
-          year: null,
-          sizeGB: "",
-          imageName: sanitizeFilenameFromTitle(title) + ext,
-          origName: file.name,
-          ext,
-          imageBase64,
-          imageNameManual: false,
-          details: null,
-        });
+        try {
+          const prepared = await prepareImageFile(file);
+          if (!prepared) continue;
+          const ext = getFileExtension(prepared.name);
+          const title = prepared.name.replace(/\.[^.]+$/, "");
+          const imageBase64 = await fileToBase64(prepared);
+          added.push({
+            title,
+            year: null,
+            sizeGB: "",
+            imageName: sanitizeFilenameFromTitle(title) + ext,
+            origName: prepared.name,
+            ext,
+            imageBase64,
+            imageNameManual: false,
+            details: null,
+          });
+        } catch (err) {
+          showToast(`تم تخطي ${file.name}: ${err.message}`, true);
+        }
       }
+      if (!added.length) return;
+      state.bulkItems.push(...added);
       renderBulkTable();
-      showToast(`تمت إضافة ${files.length} صورة للجدول. اكتب الحجم لكل عنصر واضغط حفظ.`);
+      showToast(`تمت إضافة ${added.length} صورة للجدول. اكتب الحجم لكل عنصر واضغط حفظ.`);
     }
 
     $("bulkTarget").addEventListener("change", (e) => {

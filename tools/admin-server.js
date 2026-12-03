@@ -86,6 +86,17 @@ function sanitizeImageName(name) {
   return base.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
 }
 
+// The Admin UI converts .ico uploads to JPEG in the browser before sending them.
+// Keep the on-disk extension consistent with the bytes even if the name field
+// was edited by hand after the conversion.
+function normalizeImageName(imageName, imageBase64) {
+  const name = sanitizeImageName(imageName);
+  if (/\.ico$/i.test(name) && /^data:image\/jpeg[;,]/i.test(String(imageBase64 || ""))) {
+    return name.replace(/\.ico$/i, ".jpg");
+  }
+  return name;
+}
+
 function decodeBase64DataUrl(dataUrl) {
   const str = String(dataUrl || "");
   const match = str.match(/^data:[^;]+;base64,(.+)$/);
@@ -407,7 +418,7 @@ async function handleAddItem(req, res) {
   const categoryId = String(body.categoryId || "").trim();
   const title = String(body.title || "").trim();
   const sizeGB = Number(body.sizeGB);
-  const imageName = sanitizeImageName(body.imageName);
+  const imageName = normalizeImageName(body.imageName, body.imageBase64);
   const imageBase64 = body.imageBase64;
   const allowOverwrite = Boolean(body.overwrite);
 
@@ -497,7 +508,7 @@ async function handleUpdateItem(req, res) {
   const originalImage = String(body.originalImage || "").trim();
   const title = String(body.title || "").trim();
   const sizeGB = Number(body.sizeGB);
-  const imageName = sanitizeImageName(body.imageName || originalImage);
+  const imageName = normalizeImageName(body.imageName || originalImage, body.imageBase64);
   const imageBase64 = body.imageBase64;
 
   if (!originalImage) return sendJson(res, 400, { error: "اسم الصورة الأصلي مطلوب." });
@@ -675,7 +686,7 @@ async function handleBulkAddItems(req, res) {
     const it = items[i] || {};
     const title = String(it.title || "").trim();
     const sizeGB = Number(it.sizeGB);
-    const imageName = sanitizeImageName(it.imageName);
+    const imageName = normalizeImageName(it.imageName, it.imageBase64);
     if (!title || !imageName || !Number.isFinite(sizeGB) || sizeGB < 0) {
       skipped.push(title || imageName || `عنصر #${i + 1}`);
       continue;

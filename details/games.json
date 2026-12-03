@@ -41770,20 +41770,16 @@
       "summaryEn": "Earn the Number. 007 First Light is a thrilling espionage action-adventure game from IO Interactive. Follow James Bond as a young, resourceful and sometimes reckless recruit in MI6's training programme, and discover an origin story of the world’s most famous spy.",
       "requirements": {
         "minimum": {
-          "os": "MICROSOFT WINDOWS 10/11, 64-BIT",
           "cpu": "INTEL CORE i5 9500, AMD RYZEN 5 3500",
           "ram": "ذاكرة الوصول العشوائي 16‏ GB",
           "gpu": "NVIDIA GFORCE GTX 1660, AMD RX 5700, INTEL DISCRETE GPU EQUIVALENT، سعة",
-          "storage": "مساحة متوفرة قدرها 80‏ GB، ملحوظات إضافية: SSD required",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت"
+          "storage": "مساحة متوفرة قدرها 80‏ GB، ملحوظات إضافية: SSD required"
         },
         "recommended": {
-          "os": "MICROSOFT WINDOWS 10/11, 64-BIT",
           "cpu": "INTEL CORE i5 13500, AMD RYZEN 5 7600",
           "ram": "ذاكرة الوصول العشوائي 16‏ GB",
           "gpu": "NVIDIA GEFORCE RTX 3060 TI, AMD RX 6700 XT, INTEL DISCRETE GPU EQUIVALENT، سعة",
-          "storage": "مساحة متوفرة قدرها 80‏ GB، ملحوظات إضافية: SSD required",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت"
+          "storage": "مساحة متوفرة قدرها 80‏ GB، ملحوظات إضافية: SSD required"
         }
       },
       "extra": {
