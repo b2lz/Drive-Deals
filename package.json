@@ -5,6 +5,7 @@
   "description": "DRIVE DEALS — Arabic RTL static site, no backend.",
   "scripts": {
     "start": "serve . -l 3000",
+    "admin": "node tools/admin-server.js",
     "test": "node tools/test-flow.js",
     "test:full": "node tools/test-full-flow.js",
     "test:large": "node tools/test-large-dataset.js",

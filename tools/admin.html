@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة Drive Deals — إضافة وتعديل العناصر</title>
+  <style>
+    :root {
+      --bg: #040711;
+      --bg-2: #070e1e;
+      --panel: rgba(10, 22, 44, 0.72);
+      --card: rgba(255, 255, 255, 0.055);
+      --card-hover: rgba(255, 255, 255, 0.1);
+      --input: rgba(2, 6, 16, 0.65);
+      --border: rgba(53, 220, 255, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --cyan: #35dcff;
+      --blue: #2563eb;
+      --blue-deep: #1d4ed8;
+      --text: #ffffff;
+      --text-2: #cbd5e1;
+      --text-3: #8aa4cf;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --radius: 20px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(53, 220, 255, 0.14), transparent 38%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(24px);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #040711;
+      box-shadow: 0 8px 24px rgba(53, 220, 255, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.18s ease;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #040711;
+      border: none;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      backdrop-filter: blur(24px);
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      margin: 0 0 18px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--input);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #040711;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      background: var(--input);
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--cyan);
+      background: rgba(53, 220, 255, 0.08);
+    }
+
+    .dropzone img {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .dropzone-hint {
+      color: var(--text-3);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .dropzone-hint strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--input);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: 0.15s;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(53, 220, 255, 0.15);
+    }
+
+    details.details-box {
+      grid-column: 1 / -1;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      background: rgba(2, 6, 16, 0.35);
+      padding: 12px 16px;
+    }
+
+    details.details-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--cyan);
+      user-select: none;
+    }
+
+    .details-inner {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .details-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+
+    .form-footer {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .toolbar select {
+      width: auto;
+      min-width: 210px;
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .stats {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: 0.18s;
+    }
+
+    .item-card:hover {
+      border-color: var(--border);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .item-thumb {
+      height: 220px;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge-missing {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .item-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .item-actions .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      max-width: 420px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(7, 14, 30, 0.95);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      display: none;
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .toast.show {
+      display: block;
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 16, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 900;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0a162c;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">DD</div>
+        <div>
+          <h1>لوحة إدارة Drive Deals</h1>
+          <p>إضافة وتعديل وحذف الألعاب والأفلام والبانر بدون إكسيل أو تيرمينال</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="rebuildBtn" type="button">🔄 إعادة بناء JSON</button>
+        <button class="btn" id="publishBtn" type="button">🚀 نشر على GitHub</button>
+        <a class="btn btn-primary" href="/index.html" target="_blank">🌐 معاينة الموقع</a>
+      </div>
+    </header>
+
+    <!-- Add New Item Panel -->
+    <section class="panel">
+      <h2 class="panel-title">
+        <span>➕ إضافة عنصر أو لعبة جديدة</span>
+      </h2>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-target="library">المكتبة الرئيسية (ألعاب / أفلام / مسلسلات)</button>
+        <button class="tab-btn" type="button" data-target="banner">البانر العلوي المميز</button>
+        <button class="tab-btn" type="button" data-target="bulk">📦 إضافة متعددة (أكثر من عنصر)</button>
+      </div>
+
+      <form id="addForm" class="form-grid">
+        <div>
+          <div class="dropzone" id="addDropzone">
+            <input type="file" id="addFileInput" accept="image/*" hidden />
+            <div class="dropzone-hint" id="addPreviewBox">
+              <strong>🖼️ اسحب الصورة هنا أو اضغط للاختيار</strong>
+              <span>يفضل صيغة JPG أو PNG<br />هيتم حفظها تلقائياً في مجلد القسم</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div class="field" id="categoryField">
+            <label for="addCategory">القسم</label>
+            <select id="addCategory" required></select>
+          </div>
+
+          <div class="field">
+            <label for="addSize">الحجم (جيجابايت GB)</label>
+            <input type="number" id="addSize" step="0.01" min="0" placeholder="مثال: 45.5" required />
+          </div>
+
+          <div class="field">
+            <label for="addTitle">اسم اللعبة أو العمل</label>
+            <input type="text" id="addTitle" placeholder="مثال: Spider-Man 2" required />
+          </div>
+
+          <div class="field" id="yearField">
+            <label for="addYear">سنة الإصدار (للفلتر)</label>
+            <input type="number" id="addYear" min="1950" max="2035" placeholder="مثال: 2024" />
+          </div>
+
+          <div class="field full">
+            <label for="addImageName">اسم ملف الصورة (يتعبى تلقائياً من الاسم ويمكنك تعديله)</label>
+            <input type="text" id="addImageName" placeholder="مثال: Spider-Man 2.jpg" required />
+          </div>
+
+          <details class="details-box" id="addDetailsBox">
+            <summary>📝 إضافة تفاصيل اللعبة / العمل يدوياً أو بالذكاء الاصطناعي (اختياري — تظهر في صفحة العنصر)</summary>
+            <div style="margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--border);background:rgba(53,220,255,0.05);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;" id="jsonDropzone">
+              <input type="file" id="jsonFileInput" accept=".json,.txt,application/json" hidden />
+              <div style="font-size:13px;color:var(--text-2);">
+                <strong style="color:var(--cyan);">🤖 تعبئة تلقائية من AI (ملف JSON):</strong>
+                <span style="display:block;font-size:12px;color:var(--text-3);margin-top:2px;">انسخ البرومبت، ابعته لأي AI مع أسماء الألعاب/الأفلام، واسحب ملف الـ JSON هنا.</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn" id="copyPromptBtn">📋 نسخ برومبت AI</button>
+                <button type="button" class="btn" id="pickJsonBtn">📥 سحب/اختيار ملف JSON</button>
+                <button type="button" class="btn" id="pasteJsonBtn">📋 لصق JSON</button>
+              </div>
+              <div id="jsonPickerWrap" style="width:100%;display:none;margin-top:6px;">
+                <label for="jsonItemPicker" style="display:block;margin-bottom:4px;">اختر عنصر من ملف الـ JSON لتعبئة الخانات:</label>
+                <select id="jsonItemPicker"></select>
+              </div>
+            </div>
+            <div class="details-inner">
+              <div class="field full">
+                <label for="addSummaryAr">نبذة / وصف بالعربي</label>
+                <textarea id="addSummaryAr" placeholder="اكتب قصة أو وصف مختصر للعبة أو الفيلم..."></textarea>
+              </div>
+              <div class="field">
+                <label for="addGenres">التصنيف / النوع (افصل بفاصلة)</label>
+                <input type="text" id="addGenres" placeholder="مثال: أكشن, مغامرة, عالم مفتوح" />
+              </div>
+              <div class="field">
+                <label for="addReleaseDate">تاريخ الإصدار الكامل (اختياري)</label>
+                <input type="text" id="addReleaseDate" placeholder="مثال: 2024-05-16 أو 2024" />
+              </div>
+
+              <!-- Game-specific fields -->
+              <div class="field game-only">
+                <label for="addDeveloper">المطوّر (Developer)</label>
+                <input type="text" id="addDeveloper" placeholder="مثال: Insomniac Games" />
+              </div>
+              <div class="field game-only">
+                <label for="addPublisher">الناشر (Publisher)</label>
+                <input type="text" id="addPublisher" placeholder="مثال: Sony Interactive" />
+              </div>
+              <div class="field game-only">
+                <label for="addPlatforms">المنصات (افصل بفاصلة)</label>
+                <input type="text" id="addPlatforms" placeholder="مثال: PC, PlayStation 5" />
+              </div>
+              <div class="field game-only">
+                <label for="addModes">أوضاع اللعب (افصل بفاصلة)</label>
+                <input type="text" id="addModes" placeholder="مثال: لاعب واحد, متعدد اللاعبين" />
+              </div>
+              <div class="field full game-only" style="margin-top:4px;">
+                <label>متطلبات التشغيل الأدنى (Minimum — اختياري)</label>
+                <div class="details-inner" style="margin-top:6px;">
+                  <input type="text" id="addMinCpu" placeholder="المعالج (CPU): Intel Core i5..." />
+                  <input type="text" id="addMinRam" placeholder="الرام (RAM): 8 GB" />
+                  <input type="text" id="addMinGpu" placeholder="كارت الشاشة (GPU): GTX 1060..." />
+                  <input type="text" id="addMinStorage" placeholder="المساحة: 50 GB" />
+                </div>
+              </div>
+              <div class="field full game-only">
+                <label>متطلبات التشغيل الموصى بها (Recommended — اختياري)</label>
+                <div class="details-inner" style="margin-top:6px;">
+                  <input type="text" id="addRecCpu" placeholder="المعالج (CPU): Intel Core i7..." />
+                  <input type="text" id="addRecRam" placeholder="الرام (RAM): 16 GB" />
+                  <input type="text" id="addRecGpu" placeholder="كارت الشاشة (GPU): RTX 3060..." />
+                  <input type="text" id="addRecStorage" placeholder="المساحة: 50 GB SSD" />
+                </div>
+              </div>
+
+              <!-- Media-specific fields -->
+              <div class="field media-only" style="display:none;">
+                <label for="addDirector">المخرج</label>
+                <input type="text" id="addDirector" placeholder="اسم المخرج" />
+              </div>
+              <div class="field media-only" style="display:none;">
+                <label for="addRating">التقييم</label>
+                <input type="text" id="addRating" placeholder="مثال: 8.4 / 10" />
+              </div>
+              <div class="field full media-only" style="display:none;">
+                <label for="addCast">طاقم التمثيل (افصل بفاصلة)</label>
+                <input type="text" id="addCast" placeholder="مثال: أحمد عز, منة شلبي" />
+              </div>
+              <div class="field media-only" style="display:none;">
+                <label for="addDuration">المدة</label>
+                <input type="text" id="addDuration" placeholder="مثال: 120 دقيقة" />
+              </div>
+              <div class="field media-only" style="display:none;">
+                <label for="addSeasons">عدد المواسم / الحلقات</label>
+                <input type="text" id="addSeasons" placeholder="مثال: 3 مواسم" />
+              </div>
+            </div>
+          </details>
+
+          <div class="form-footer">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="addOverwrite" />
+                <span>استبدال العنصر لو نفس اسم الصورة موجود مسبقاً</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="autoPublish" checked />
+                <span>🚀 رفع التحديث تلقائياً على GitHub بعد الحفظ</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary" id="addSubmitBtn">✅ إضافة وحفظ وتحديث الموقع</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Bulk Add Panel -->
+      <div id="bulkPanel" style="display:none;">
+        <div class="fields" style="margin-bottom:16px;">
+          <div class="field">
+            <label for="bulkTarget">الوجهة</label>
+            <select id="bulkTarget">
+              <option value="library">المكتبة الرئيسية</option>
+              <option value="banner">البانر العلوي المميز</option>
+            </select>
+          </div>
+          <div class="field" id="bulkCategoryField">
+            <label for="bulkCategory">القسم</label>
+            <select id="bulkCategory"></select>
+          </div>
+        </div>
+
+        <div class="dropzone" id="bulkDropzone" style="min-height:140px;margin-bottom:16px;">
+          <input type="file" id="bulkFileInput" accept="image/*" multiple hidden />
+          <div class="dropzone-hint">
+            <strong>🖼️ اسحب مجموعة صور هنا أو اضغط لاختيار عدة صور معاً</strong>
+            <span>كل صورة هتتضاف كسطر في الجدول تحت، وتقدر تعدل الاسم والسنة والحجم لكل عنصر</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;padding:12px;border-radius:12px;border:1px dashed var(--border);background:rgba(53,220,255,0.05);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;" id="bulkJsonDropzone">
+          <input type="file" id="bulkJsonInput" accept=".json,.txt,application/json" hidden />
+          <div style="font-size:13px;color:var(--text-2);">
+            <strong style="color:var(--cyan);">🤖 ربط تفاصيل من ملف JSON (اختياري):</strong>
+            <span style="display:block;font-size:12px;color:var(--text-3);margin-top:2px;">اسحب ملف الـ JSON اللي عمله الـ AI وهيربط السنة والتفاصيل تلقائياً بكل عنصر مطابق في الجدول.</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn" id="bulkCopyPromptBtn">📋 نسخ برومبت AI للأسماء الحالية</button>
+            <button type="button" class="btn" id="bulkPickJsonBtn">📥 اختيار ملف JSON</button>
+            <button type="button" class="btn" id="bulkPasteJsonBtn">📋 لصق JSON</button>
+            <button type="button" class="btn btn-danger" id="bulkClearBtn">🗑️ مسح الجدول</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;" id="bulkTable">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);text-align:right;color:var(--text-3);">
+                <th style="padding:10px 8px;">الصورة</th>
+                <th style="padding:10px 8px;">اسم اللعبة / العمل</th>
+                <th style="padding:10px 8px;width:110px;">السنة</th>
+                <th style="padding:10px 8px;width:120px;">الحجم (GB)</th>
+                <th style="padding:10px 8px;">اسم ملف الصورة</th>
+                <th style="padding:10px 8px;width:90px;">التفاصيل</th>
+                <th style="padding:10px 8px;width:54px;">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="bulkTbody">
+              <tr>
+                <td colspan="7" style="text-align:center;padding:24px;color:var(--text-3);">لم يتم اختيار أي صور بعد.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="form-footer" style="margin-top:18px;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="bulkOverwrite" />
+              <span>استبدال العناصر لو نفس اسم الصورة موجود مسبقاً</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="bulkAutoPublish" checked />
+              <span>🚀 رفع التحديث تلقائياً على GitHub بعد الحفظ</span>
+            </label>
+          </div>
+          <button type="button" class="btn btn-primary" id="bulkSubmitBtn">✅ إضافة وحفظ الكل وتحديث الموقع</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Browse & Manage Existing Items -->
+    <section class="panel">
+      <h2 class="panel-title">
+        <span>📚 تصفح وتعديل العناصر الحالية</span>
+        <span class="stats" id="itemsStats">جاري التحميل...</span>
+      </h2>
+
+      <div class="toolbar">
+        <select id="filterScope"></select>
+        <input type="search" id="searchInput" placeholder="ابحث بالاسم أو اسم الصورة..." />
+      </div>
+
+      <div class="items-grid" id="itemsGrid"></div>
+    </section>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3 style="margin-top:0">✏️ تعديل العنصر</h3>
+      <form id="editForm" class="fields">
+        <div class="field">
+          <label for="editTitle">الاسم</label>
+          <input type="text" id="editTitle" required />
+        </div>
+        <div class="field">
+          <label for="editYear">سنة الإصدار</label>
+          <input type="number" id="editYear" min="1950" max="2035" placeholder="مثال: 2024" />
+        </div>
+        <div class="field">
+          <label for="editSize">الحجم (GB)</label>
+          <input type="number" id="editSize" step="0.01" min="0" required />
+        </div>
+        <div class="field">
+          <label for="editImageName">اسم ملف الصورة</label>
+          <input type="text" id="editImageName" required />
+        </div>
+        <div class="field full">
+          <label for="editFileInput">تغيير الصورة (اختياري)</label>
+          <input type="file" id="editFileInput" accept="image/*" />
+        </div>
+        <details class="details-box" id="editDetailsBox">
+          <summary>📝 تعديل التفاصيل الكاملة</summary>
+          <div class="details-inner">
+            <div class="field full">
+              <label for="editSummaryAr">نبذة / وصف بالعربي</label>
+              <textarea id="editSummaryAr"></textarea>
+            </div>
+            <div class="field">
+              <label for="editGenres">التصنيف (افصل بفاصلة)</label>
+              <input type="text" id="editGenres" />
+            </div>
+            <div class="field">
+              <label for="editReleaseDate">تاريخ الإصدار</label>
+              <input type="text" id="editReleaseDate" />
+            </div>
+            <div class="field edit-game-only">
+              <label for="editDeveloper">المطوّر</label>
+              <input type="text" id="editDeveloper" />
+            </div>
+            <div class="field edit-game-only">
+              <label for="editPublisher">الناشر</label>
+              <input type="text" id="editPublisher" />
+            </div>
+            <div class="field edit-game-only">
+              <label for="editPlatforms">المنصات</label>
+              <input type="text" id="editPlatforms" />
+            </div>
+            <div class="field edit-game-only">
+              <label for="editModes">أوضاع اللعب</label>
+              <input type="text" id="editModes" />
+            </div>
+            <div class="field full edit-game-only">
+              <label>متطلبات التشغيل الأدنى (Minimum)</label>
+              <div class="details-inner" style="margin-top:6px;">
+                <input type="text" id="editMinCpu" placeholder="CPU" />
+                <input type="text" id="editMinRam" placeholder="RAM" />
+                <input type="text" id="editMinGpu" placeholder="GPU" />
+                <input type="text" id="editMinStorage" placeholder="Storage" />
+              </div>
+            </div>
+            <div class="field full edit-game-only">
+              <label>متطلبات التشغيل الموصى بها (Recommended)</label>
+              <div class="details-inner" style="margin-top:6px;">
+                <input type="text" id="editRecCpu" placeholder="CPU" />
+                <input type="text" id="editRecRam" placeholder="RAM" />
+                <input type="text" id="editRecGpu" placeholder="GPU" />
+                <input type="text" id="editRecStorage" placeholder="Storage" />
+              </div>
+            </div>
+            <div class="field edit-media-only" style="display:none;">
+              <label for="editDirector">المخرج</label>
+              <input type="text" id="editDirector" />
+            </div>
+            <div class="field edit-media-only" style="display:none;">
+              <label for="editRating">التقييم</label>
+              <input type="text" id="editRating" />
+            </div>
+            <div class="field full edit-media-only" style="display:none;">
+              <label for="editCast">طاقم التمثيل</label>
+              <input type="text" id="editCast" />
+            </div>
+            <div class="field edit-media-only" style="display:none;">
+              <label for="editDuration">المدة</label>
+              <input type="text" id="editDuration" />
+            </div>
+            <div class="field edit-media-only" style="display:none;">
+              <label for="editSeasons">عدد المواسم</label>
+              <input type="text" id="editSeasons" />
+            </div>
+          </div>
+        </details>
+        <div class="form-footer">
+          <button type="button" class="btn" id="editCancelBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="editSaveBtn">💾 حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Paste JSON Modal -->
+  <div class="modal-backdrop" id="pasteJsonModal">
+    <div class="modal">
+      <h3 style="margin-top:0">📋 لصق كود JSON</h3>
+      <div class="field full" style="margin-bottom:16px;">
+        <label for="pasteJsonTextarea">الصق الكود اللي رجعه الـ AI هنا:</label>
+        <textarea id="pasteJsonTextarea" style="min-height:220px;direction:ltr;font-family:monospace;font-size:13px;" placeholder='[ { "title": "...", "year": 2024, ... } ]'></textarea>
+      </div>
+      <div class="form-footer">
+        <button type="button" class="btn" id="pasteJsonCancelBtn">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="pasteJsonApplyBtn">✅ تطبيق وتعبئة البيانات</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      target: "library",
+      categories: [],
+      bannerItems: [],
+      addImageBase64: null,
+      pickedFileExt: ".jpg",
+      imageNameManuallyEdited: false,
+      editContext: null,
+      editImageBase64: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, isError = false) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.className = "toast";
+      }, 4500);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function refreshGitStatus() {
+      try {
+        const res = await fetch("/api/git-status");
+        const st = await res.json();
+        const btn = $("publishBtn");
+        if (st.hasChanges) {
+          btn.textContent = `🚀 نشر على GitHub (${st.changedCount})`;
+          btn.style.borderColor = "var(--cyan)";
+        } else {
+          btn.textContent = "🚀 نشر على GitHub";
+          btn.style.borderColor = "";
+        }
+      } catch (e) {}
+    }
+
+    async function publishChanges(message) {
+      const btn = $("publishBtn");
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = "⏳ جاري الرفع على GitHub...";
+      try {
+        const res = await fetch("/api/git-publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || "فشل الرفع على GitHub");
+        showToast(out.message);
+        await refreshGitStatus();
+        return true;
+      } catch (err) {
+        showToast("تم الحفظ محلياً، لكن فشل الرفع على GitHub: " + err.message, true);
+        return false;
+      } finally {
+        btn.disabled = false;
+        if (btn.textContent.includes("جاري الرفع")) btn.textContent = oldText;
+      }
+    }
+
+    async function fetchAllData() {
+      const res = await fetch("/api/data");
+      const data = await res.json();
+      state.categories = data.categories || [];
+      state.bannerItems = data.bannerItems || [];
+      populateSelects();
+      renderItems();
+      refreshGitStatus();
+    }
+
+    function populateSelects() {
+      const addCat = $("addCategory");
+      const prevAddCat = addCat.value;
+      addCat.innerHTML = "";
+      state.categories.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name} (${c.items.length})`;
+        addCat.appendChild(opt);
+      });
+      if (prevAddCat && state.categories.some((c) => c.id === prevAddCat)) {
+        addCat.value = prevAddCat;
+      } else if (state.categories.some((c) => c.id === "games")) {
+        addCat.value = "games";
+      }
+
+      const bulkCat = $("bulkCategory");
+      if (bulkCat) {
+        const prevBulk = bulkCat.value;
+        bulkCat.innerHTML = addCat.innerHTML;
+        if (prevBulk && state.categories.some((c) => c.id === prevBulk)) {
+          bulkCat.value = prevBulk;
+        } else if (state.categories.some((c) => c.id === "games")) {
+          bulkCat.value = "games";
+        }
+      }
+
+      const scope = $("filterScope");
+      const prevScope = scope.value;
+      scope.innerHTML = "";
+      state.categories.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = `cat:${c.id}`;
+        opt.textContent = `${c.name} (${c.items.length})`;
+        scope.appendChild(opt);
+      });
+      const bannerOpt = document.createElement("option");
+      bannerOpt.value = "banner";
+      bannerOpt.textContent = `🌟 البانر العلوي (${state.bannerItems.length})`;
+      scope.appendChild(bannerOpt);
+
+      if (prevScope) {
+        scope.value = prevScope;
+      } else if (state.categories.some((c) => c.id === "games")) {
+        scope.value = "cat:games";
+      }
+    }
+
+    function renderItems() {
+      const scopeVal = $("filterScope").value || "cat:games";
+      const q = $("searchInput").value.trim().toLowerCase();
+      const grid = $("itemsGrid");
+      grid.innerHTML = "";
+
+      let list = [];
+      let isBanner = scopeVal === "banner";
+      let categoryId = "";
+
+      if (isBanner) {
+        list = state.bannerItems;
+      } else {
+        categoryId = scopeVal.replace(/^cat:/, "");
+        const cat = state.categories.find((c) => c.id === categoryId);
+        list = cat ? cat.items : [];
+      }
+
+      const filtered = q
+        ? list.filter(
+            (it) =>
+              it.title.toLowerCase().includes(q) ||
+              it.image.toLowerCase().includes(q)
+          )
+        : list;
+
+      $("itemsStats").textContent = `عرض ${filtered.length} من أصل ${list.length}`;
+
+      const shown = filtered.slice(0, 120);
+      shown.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const imgSrc = isBanner
+          ? `/banner/assets/${encodeURIComponent(item.image)}`
+          : `/assets/${encodeURIComponent(categoryId)}/${encodeURIComponent(item.image)}`;
+
+        card.innerHTML = `
+          <div class="item-thumb">
+            <img src="${imgSrc}" loading="lazy" alt="" onerror="this.style.opacity='0.15'" />
+            ${item.hasImage ? "" : '<span class="badge-missing">الصورة مفقودة</span>'}
+          </div>
+          <div class="item-body">
+            <div class="item-title"></div>
+            <div class="item-meta">
+              <span>${item.sizeGB} GB${item.year ? ` • ${item.year}` : ""}</span>
+              <span title="${item.image}">${item.image}</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn" type="button" data-action="edit">✏️ تعديل</button>
+              <button class="btn btn-danger" type="button" data-action="delete">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+        card.querySelector(".item-title").textContent = item.title;
+
+        card.querySelector('[data-action="edit"]').addEventListener("click", () => {
+          openEditModal({
+            target: isBanner ? "banner" : "library",
+            categoryId,
+            item,
+          });
+        });
+
+        card.querySelector('[data-action="delete"]').addEventListener("click", async () => {
+          if (!confirm(`متأكد إنك عايز تحذف "${item.title}"؟`)) return;
+          const deleteImageFile = confirm("تحب تحذف ملف الصورة من الهارد كمان؟ (OK = نعم، Cancel = احتفظ بالصورة)");
+          try {
+            const res = await fetch("/api/items", {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                target: isBanner ? "banner" : "library",
+                categoryId,
+                image: item.image,
+                deleteImageFile,
+              }),
+            });
+            const out = await res.json();
+            if (!res.ok) throw new Error(out.error || "فشل الحذف");
+            showToast(out.message);
+            await fetchAllData();
+            if ($("autoPublish").checked) {
+              await publishChanges(`Delete item: ${item.title}`);
+            }
+          } catch (err) {
+            showToast(err.message, true);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+
+      if (filtered.length > shown.length) {
+        const note = document.createElement("div");
+        note.style.gridColumn = "1 / -1";
+        note.style.textAlign = "center";
+        note.style.color = "var(--text-3)";
+        note.style.padding = "12px";
+        note.textContent = `يتم عرض أول ${shown.length} عنصر فقط — استخدم البحث لتضييق النتائج.`;
+        grid.appendChild(note);
+      }
+    }
+
+    function toggleCategoryDetailFields(prefix, categoryId) {
+      const isGame = categoryId === "games";
+      const gameClass = prefix === "edit" ? ".edit-game-only" : ".game-only";
+      const mediaClass = prefix === "edit" ? ".edit-media-only" : ".media-only";
+      document.querySelectorAll(gameClass).forEach((el) => {
+        el.style.display = isGame ? "" : "none";
+      });
+      document.querySelectorAll(mediaClass).forEach((el) => {
+        el.style.display = isGame ? "none" : "";
+      });
+    }
+
+    function sanitizeFilenameFromTitle(title) {
+      return String(title || "")
+        .trim()
+        .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
+    }
+
+    function collectDetailsFromForm(prefix) {
+      const p = (id) => $(prefix + id);
+      const min = {
+        cpu: p("MinCpu").value.trim(),
+        ram: p("MinRam").value.trim(),
+        gpu: p("MinGpu").value.trim(),
+        storage: p("MinStorage").value.trim(),
+      };
+      const rec = {
+        cpu: p("RecCpu").value.trim(),
+        ram: p("RecRam").value.trim(),
+        gpu: p("RecGpu").value.trim(),
+        storage: p("RecStorage").value.trim(),
+      };
+      const hasMin = Object.values(min).some(Boolean);
+      const hasRec = Object.values(rec).some(Boolean);
+      return {
+        releaseDate: p("ReleaseDate").value.trim() || p("Year").value.trim(),
+        summaryAr: p("SummaryAr").value.trim(),
+        genres: p("Genres").value.trim(),
+        developer: p("Developer").value.trim(),
+        publisher: p("Publisher").value.trim(),
+        platforms: p("Platforms").value.trim(),
+        modes: p("Modes").value.trim(),
+        director: p("Director").value.trim(),
+        rating: p("Rating").value.trim(),
+        cast: p("Cast").value.trim(),
+        duration: p("Duration").value.trim(),
+        seasons: p("Seasons").value.trim(),
+        requirements: hasMin || hasRec ? {
+          minimum: hasMin ? min : undefined,
+          recommended: hasRec ? rec : undefined,
+        } : null,
+      };
+    }
+
+    function resetAddDetailsFields() {
+      [
+        "addYear", "addReleaseDate", "addSummaryAr", "addGenres",
+        "addDeveloper", "addPublisher", "addPlatforms", "addModes",
+        "addMinCpu", "addMinRam", "addMinGpu", "addMinStorage",
+        "addRecCpu", "addRecRam", "addRecGpu", "addRecStorage",
+        "addDirector", "addRating", "addCast", "addDuration", "addSeasons"
+      ].forEach((id) => { $(id).value = ""; });
+      $("addDetailsBox").open = false;
+    }
+
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.target;
+        const isBulk = mode === "bulk";
+        $("addForm").style.display = isBulk ? "none" : "grid";
+        $("bulkPanel").style.display = isBulk ? "block" : "none";
+        if (!isBulk) {
+          state.target = mode;
+          const isBanner = state.target === "banner";
+          $("categoryField").style.display = isBanner ? "none" : "flex";
+          $("yearField").style.display = isBanner ? "none" : "flex";
+          $("addDetailsBox").style.display = isBanner ? "none" : "block";
+        }
+      });
+    });
+
+    $("addCategory").addEventListener("change", (e) => {
+      toggleCategoryDetailFields("add", e.target.value);
+    });
+
+    // Auto-fill image filename from title
+    $("addTitle").addEventListener("input", () => {
+      if (state.imageNameManuallyEdited) return;
+      const clean = sanitizeFilenameFromTitle($("addTitle").value);
+      $("addImageName").value = clean ? clean + state.pickedFileExt : "";
+    });
+
+    $("addImageName").addEventListener("input", () => {
+      state.imageNameManuallyEdited = $("addImageName").value.trim().length > 0;
+    });
+
+    // Dropzone handling
+    const dropzone = $("addDropzone");
+    const fileInput = $("addFileInput");
+
+    async function handlePickedFile(file) {
+      if (!file) return;
+      const extMatch = file.name.match(/(\.[^.]+)$/);
+      state.pickedFileExt = extMatch ? extMatch[1].toLowerCase() : ".jpg";
+      state.addImageBase64 = await fileToBase64(file);
+      const preview = $("addPreviewBox");
+      preview.innerHTML = `<img src="${state.addImageBase64}" alt="preview" />`;
+
+      if (!$("addTitle").value.trim()) {
+        $("addTitle").value = file.name.replace(/\.[^.]+$/, "");
+      }
+      if (!state.imageNameManuallyEdited) {
+        const clean = sanitizeFilenameFromTitle($("addTitle").value);
+        $("addImageName").value = clean ? clean + state.pickedFileExt : file.name;
+      }
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => handlePickedFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handlePickedFile(e.dataTransfer.files[0]);
+    });
+
+    // ---- AI Prompt & JSON Auto-fill ----
+    state.loadedJsonItems = [];
+
+    function buildAiPrompt() {
+      const currentTitle = $("addTitle").value.trim();
+      const itemsList = currentTitle
+        ? `1. ${currentTitle}`
+        : "1. [اكتب اسم اللعبة أو الفيلم أو المسلسل هنا]\n2. [عنصر إضافي اختياري]";
+      return `أريد منك جمع بيانات دقيقة عن العناصر التالية وإخراجها بصيغة JSON فقط (داخل ملف json أو كود json جاهز للنسخ) بدون أي شرح إضافي.
+
+قائمة العناصر:
+${itemsList}
+
+التزم بالهيكل (Schema) التالي لكل عنصر داخل مصفوفة JSON Array:
+[
+  {
+    "title": "الاسم كما في القائمة",
+    "year": 2024,
+    "releaseDate": "YYYY-MM-DD",
+    "summaryAr": "نبذة مختصرة ومشوقة باللغة العربية بدون حرق للأحداث",
+    "genres": ["تصنيف 1", "تصنيف 2"],
+    "developer": "اسم المطوّر (للألعاب فقط، وإلا null)",
+    "publisher": "اسم الناشر (للألعاب فقط، وإلا null)",
+    "platforms": ["PC", "PlayStation 5"],
+    "modes": ["لاعب واحد", "متعدد اللاعبين"],
+    "requirements": {
+      "minimum": { "cpu": "...", "ram": "...", "gpu": "...", "storage": "..." },
+      "recommended": { "cpu": "...", "ram": "...", "gpu": "...", "storage": "..." }
+    },
+    "director": "اسم المخرج (للأفلام/المسلسلات فقط، وإلا null)",
+    "cast": ["ممثل 1", "ممثل 2"],
+    "rating": "مثال: 8.5/10 (للأفلام/المسلسلات فقط، وإلا null)",
+    "duration": "مثال: 120 دقيقة (للأفلام فقط، وإلا null)",
+    "seasons": "مثال: 3 مواسم (للمسلسلات فقط، وإلا null)"
+  }
+]`;
+    }
+
+    function applyJsonItemToForm(item) {
+      if (!item || typeof item !== "object") return;
+      const join = (v) => (Array.isArray(v) ? v.filter(Boolean).join(", ") : v || "");
+      const str = (v) => (v == null ? "" : String(v));
+
+      if (item.title) {
+        $("addTitle").value = str(item.title);
+        if (!state.imageNameManuallyEdited) {
+          const clean = sanitizeFilenameFromTitle(item.title);
+          $("addImageName").value = clean ? clean + state.pickedFileExt : "";
+        }
+      }
+      const yr = item.year || (String(item.releaseDate || "").match(/\b(19\d\d|20\d\d)\b/) || [])[1];
+      if (yr) $("addYear").value = yr;
+      $("addReleaseDate").value = str(item.releaseDate || yr || "");
+      $("addSummaryAr").value = str(item.summaryAr);
+      $("addGenres").value = join(item.genres);
+
+      $("addDeveloper").value = str(item.developer);
+      $("addPublisher").value = str(item.publisher);
+      $("addPlatforms").value = join(item.platforms);
+      $("addModes").value = join(item.modes);
+
+      const min = (item.requirements && item.requirements.minimum) || {};
+      const rec = (item.requirements && item.requirements.recommended) || {};
+      $("addMinCpu").value = str(min.cpu);
+      $("addMinRam").value = str(min.ram);
+      $("addMinGpu").value = str(min.gpu);
+      $("addMinStorage").value = str(min.storage);
+      $("addRecCpu").value = str(rec.cpu);
+      $("addRecRam").value = str(rec.ram);
+      $("addRecGpu").value = str(rec.gpu);
+      $("addRecStorage").value = str(rec.storage);
+
+      $("addDirector").value = str(item.director);
+      $("addRating").value = str(item.rating);
+      $("addCast").value = join(item.cast);
+      $("addDuration").value = str(item.duration);
+      $("addSeasons").value = str(item.seasons || item.episodes);
+
+      $("addDetailsBox").open = true;
+    }
+
+    function parseAndLoadJsonText(rawText) {
+      let cleaned = String(rawText || "").trim();
+      const fence = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) cleaned = fence[1].trim();
+
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch (err) {
+        showToast("ملف أو كود JSON غير صالح: " + err.message, true);
+        return;
+      }
+
+      let list = [];
+      if (Array.isArray(parsed)) {
+        list = parsed;
+      } else if (parsed && Array.isArray(parsed.items)) {
+        list = parsed.items;
+      } else if (parsed && typeof parsed === "object" && parsed.items && typeof parsed.items === "object") {
+        list = Object.values(parsed.items);
+      } else if (parsed && typeof parsed === "object") {
+        list = [parsed];
+      }
+
+      if (!list.length) {
+        showToast("ملف الـ JSON فارغ.", true);
+        return;
+      }
+
+      state.loadedJsonItems = list;
+      const wrap = $("jsonPickerWrap");
+      const picker = $("jsonItemPicker");
+      picker.innerHTML = "";
+
+      if (list.length > 1) {
+        list.forEach((it, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${idx + 1}. ${it.title || "بدون اسم"}${it.year ? ` (${it.year})` : ""}`;
+          picker.appendChild(opt);
+        });
+        wrap.style.display = "block";
+        showToast(`تم تحميل ${list.length} عناصر من الـ JSON — اختر أي عنصر لتعبئة الخانات.`);
+      } else {
+        wrap.style.display = "none";
+        showToast("تمت تعبئة الخانات من ملف الـ JSON بنجاح!");
+      }
+      applyJsonItemToForm(list[0]);
+    }
+
+    $("copyPromptBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildAiPrompt());
+        showToast("تم نسخ برومبت الـ AI! ابعته لأي ذكاء اصطناعي مع أسماء العناصر.");
+      } catch (err) {
+        prompt("انسخ البرومبت التالي:", buildAiPrompt());
+      }
+    });
+
+    $("pickJsonBtn").addEventListener("click", () => $("jsonFileInput").click());
+    $("jsonFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      parseAndLoadJsonText(await f.text());
+      e.target.value = "";
+    });
+
+    let pasteJsonTarget = "single";
+    function openPasteJsonModal(targetMode) {
+      pasteJsonTarget = targetMode;
+      $("pasteJsonTextarea").value = "";
+      $("pasteJsonModal").classList.add("open");
+      setTimeout(() => $("pasteJsonTextarea").focus(), 50);
+    }
+
+    $("pasteJsonCancelBtn").addEventListener("click", () => {
+      $("pasteJsonModal").classList.remove("open");
+    });
+
+    $("pasteJsonApplyBtn").addEventListener("click", () => {
+      const txt = $("pasteJsonTextarea").value.trim();
+      $("pasteJsonModal").classList.remove("open");
+      if (!txt) return;
+      if (pasteJsonTarget === "bulk") {
+        matchBulkJsonText(txt);
+      } else {
+        parseAndLoadJsonText(txt);
+      }
+    });
+
+    $("pasteJsonBtn").addEventListener("click", () => openPasteJsonModal("single"));
+
+    $("jsonItemPicker").addEventListener("change", (e) => {
+      const idx = Number(e.target.value);
+      if (state.loadedJsonItems[idx]) {
+        applyJsonItemToForm(state.loadedJsonItems[idx]);
+      }
+    });
+
+    const jsonDrop = $("jsonDropzone");
+    jsonDrop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      jsonDrop.style.borderColor = "var(--cyan)";
+    });
+    jsonDrop.addEventListener("dragleave", () => {
+      jsonDrop.style.borderColor = "var(--border)";
+    });
+    jsonDrop.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      jsonDrop.style.borderColor = "var(--border)";
+      const f = e.dataTransfer.files[0];
+      if (f) parseAndLoadJsonText(await f.text());
+    });
+
+    // Add item submit
+    $("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("addSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري الحفظ والتحديث...";
+      try {
+        const payload = {
+          target: state.target,
+          categoryId: $("addCategory").value,
+          title: $("addTitle").value.trim(),
+          year: $("addYear").value.trim() ? Number($("addYear").value) : null,
+          sizeGB: Number($("addSize").value),
+          imageName: $("addImageName").value.trim(),
+          imageBase64: state.addImageBase64,
+          overwrite: $("addOverwrite").checked,
+          details: state.target === "library" ? collectDetailsFromForm("add") : null,
+        };
+        const res = await fetch("/api/items", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || "فشلت الإضافة");
+        showToast(out.message);
+
+        // Reset form
+        $("addTitle").value = "";
+        $("addSize").value = "";
+        $("addImageName").value = "";
+        $("addOverwrite").checked = false;
+        fileInput.value = "";
+        state.addImageBase64 = null;
+        state.pickedFileExt = ".jpg";
+        state.imageNameManuallyEdited = false;
+        resetAddDetailsFields();
+        $("addPreviewBox").innerHTML = `
+          <strong>🖼️ اسحب الصورة هنا أو اضغط للاختيار</strong>
+          <span>يفضل صيغة JPG أو PNG<br />هيتم حفظها تلقائياً في مجلد القسم</span>
+        `;
+
+        // Switch filter to the category we just added to
+        $("filterScope").value =
+          state.target === "banner" ? "banner" : `cat:${payload.categoryId}`;
+        await fetchAllData();
+        if ($("autoPublish").checked) {
+          await publishChanges(`Add item: ${payload.title}`);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ إضافة وحفظ وتحديث الموقع";
+      }
+    });
+
+    // Edit modal
+    function openEditModal(ctx) {
+      state.editContext = ctx;
+      state.editImageBase64 = null;
+      const isBanner = ctx.target === "banner";
+      const d = ctx.item.details || {};
+      const join = (v) => (Array.isArray(v) ? v.join(", ") : v || "");
+
+      $("editTitle").value = ctx.item.title;
+      $("editYear").value = ctx.item.year || "";
+      $("editSize").value = ctx.item.sizeGB;
+      $("editImageName").value = ctx.item.image;
+      $("editFileInput").value = "";
+
+      $("editYear").parentElement.style.display = isBanner ? "none" : "flex";
+      $("editDetailsBox").style.display = isBanner ? "none" : "block";
+      toggleCategoryDetailFields("edit", ctx.categoryId);
+
+      $("editSummaryAr").value = d.summaryAr || "";
+      $("editGenres").value = join(d.genres);
+      $("editReleaseDate").value = d.releaseDate || "";
+      $("editDeveloper").value = d.developer || "";
+      $("editPublisher").value = d.publisher || "";
+      $("editPlatforms").value = join(d.platforms);
+      $("editModes").value = join(d.modes);
+      $("editDirector").value = d.director || "";
+      $("editRating").value = d.rating || "";
+      $("editCast").value = join(d.cast);
+      $("editDuration").value = d.duration || "";
+      $("editSeasons").value = d.seasons || d.episodes || "";
+
+      const min = (d.requirements && d.requirements.minimum) || {};
+      const rec = (d.requirements && d.requirements.recommended) || {};
+      $("editMinCpu").value = min.cpu || "";
+      $("editMinRam").value = min.ram || "";
+      $("editMinGpu").value = min.gpu || "";
+      $("editMinStorage").value = min.storage || "";
+      $("editRecCpu").value = rec.cpu || "";
+      $("editRecRam").value = rec.ram || "";
+      $("editRecGpu").value = rec.gpu || "";
+      $("editRecStorage").value = rec.storage || "";
+
+      $("editModal").classList.add("open");
+    }
+
+    $("editCancelBtn").addEventListener("click", () => {
+      $("editModal").classList.remove("open");
+    });
+
+    $("editFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (f) state.editImageBase64 = await fileToBase64(f);
+    });
+
+    $("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ctx = state.editContext;
+      if (!ctx) return;
+      try {
+        const res = await fetch("/api/items", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            target: ctx.target,
+            categoryId: ctx.categoryId,
+            originalImage: ctx.item.image,
+            title: $("editTitle").value.trim(),
+            year: $("editYear").value.trim() ? Number($("editYear").value) : null,
+            sizeGB: Number($("editSize").value),
+            imageName: $("editImageName").value.trim(),
+            imageBase64: state.editImageBase64,
+            details: ctx.target === "library" ? collectDetailsFromForm("edit") : null,
+          }),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || "فشل التعديل");
+        $("editModal").classList.remove("open");
+        showToast(out.message);
+        await fetchAllData();
+        if ($("autoPublish").checked) {
+          await publishChanges(`Update item: ${$("editTitle").value.trim()}`);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Filter & search
+    $("filterScope").addEventListener("change", renderItems);
+    $("searchInput").addEventListener("input", renderItems);
+
+    // Publish button
+    $("publishBtn").addEventListener("click", () => publishChanges());
+
+    // Rebuild button
+    $("rebuildBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/rebuild", { method: "POST" });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || "فشل التحديث");
+        showToast(out.message);
+        await fetchAllData();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // ---- Bulk Add Logic ----
+    state.bulkItems = [];
+
+    function renderBulkTable() {
+      const tbody = $("bulkTbody");
+      tbody.innerHTML = "";
+      if (!state.bulkItems.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-3);">لم يتم اختيار أي صور بعد.</td></tr>';
+        return;
+      }
+
+      state.bulkItems.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        tr.style.borderBottom = "1px solid var(--border-soft)";
+        tr.innerHTML = `
+          <td style="padding:8px;">
+            <img src="${row.imageBase64}" style="width:46px;height:60px;object-fit:cover;border-radius:8px;display:block;" alt="" />
+          </td>
+          <td style="padding:8px;">
+            <input type="text" value="" data-field="title" placeholder="الاسم" />
+          </td>
+          <td style="padding:8px;">
+            <input type="number" min="1950" max="2035" value="${row.year || ""}" data-field="year" placeholder="2024" />
+          </td>
+          <td style="padding:8px;">
+            <input type="number" step="0.01" min="0" value="${row.sizeGB}" data-field="sizeGB" placeholder="GB" />
+          </td>
+          <td style="padding:8px;">
+            <input type="text" value="" data-field="imageName" placeholder="file.jpg" />
+          </td>
+          <td style="padding:8px;text-align:center;">
+            <span style="font-size:12px;color:${row.details ? "var(--success)" : "var(--text-3)"};">
+              ${row.details ? "✅ جاهزة" : "—"}
+            </span>
+          </td>
+          <td style="padding:8px;text-align:center;">
+            <button type="button" class="btn btn-danger" style="padding:6px 10px;" data-remove="${idx}">✕</button>
+          </td>
+        `;
+        const titleInput = tr.querySelector('[data-field="title"]');
+        const yearInput = tr.querySelector('[data-field="year"]');
+        const sizeInput = tr.querySelector('[data-field="sizeGB"]');
+        const imgInput = tr.querySelector('[data-field="imageName"]');
+        titleInput.value = row.title;
+        imgInput.value = row.imageName;
+
+        titleInput.addEventListener("input", () => {
+          row.title = titleInput.value;
+          if (!row.imageNameManual) {
+            const clean = sanitizeFilenameFromTitle(row.title);
+            row.imageName = clean ? clean + row.ext : row.origName;
+            imgInput.value = row.imageName;
+          }
+        });
+        yearInput.addEventListener("input", () => {
+          row.year = yearInput.value.trim() ? Number(yearInput.value) : null;
+        });
+        sizeInput.addEventListener("input", () => {
+          row.sizeGB = sizeInput.value;
+        });
+        imgInput.addEventListener("input", () => {
+          row.imageName = imgInput.value;
+          row.imageNameManual = imgInput.value.trim().length > 0;
+        });
+        tr.querySelector(`[data-remove="${idx}"]`).addEventListener("click", () => {
+          state.bulkItems.splice(idx, 1);
+          renderBulkTable();
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handleBulkFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+      for (const file of files) {
+        const extMatch = file.name.match(/(\.[^.]+)$/);
+        const ext = extMatch ? extMatch[1].toLowerCase() : ".jpg";
+        const title = file.name.replace(/\.[^.]+$/, "");
+        const imageBase64 = await fileToBase64(file);
+        state.bulkItems.push({
+          title,
+          year: null,
+          sizeGB: "",
+          imageName: sanitizeFilenameFromTitle(title) + ext,
+          origName: file.name,
+          ext,
+          imageBase64,
+          imageNameManual: false,
+          details: null,
+        });
+      }
+      renderBulkTable();
+      showToast(`تمت إضافة ${files.length} صورة للجدول. اكتب الحجم لكل عنصر واضغط حفظ.`);
+    }
+
+    $("bulkTarget").addEventListener("change", (e) => {
+      $("bulkCategoryField").style.display = e.target.value === "banner" ? "none" : "flex";
+    });
+
+    const bulkDrop = $("bulkDropzone");
+    const bulkFileInput = $("bulkFileInput");
+    bulkDrop.addEventListener("click", () => bulkFileInput.click());
+    bulkFileInput.addEventListener("change", (e) => {
+      handleBulkFiles(e.target.files);
+      e.target.value = "";
+    });
+    bulkDrop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      bulkDrop.classList.add("dragover");
+    });
+    bulkDrop.addEventListener("dragleave", () => bulkDrop.classList.remove("dragover"));
+    bulkDrop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      bulkDrop.classList.remove("dragover");
+      if (e.dataTransfer.files.length) handleBulkFiles(e.dataTransfer.files);
+    });
+
+    $("bulkClearBtn").addEventListener("click", () => {
+      state.bulkItems = [];
+      renderBulkTable();
+    });
+
+    $("bulkCopyPromptBtn").addEventListener("click", async () => {
+      const names = state.bulkItems.map((it, i) => `${i + 1}. ${it.title}`).join("\n");
+      const base = buildAiPrompt();
+      const customPrompt = names
+        ? base.replace(/قائمة العناصر:\n[\s\S]*?\n\nالتزم/, `قائمة العناصر:\n${names}\n\nالتزم`)
+        : base;
+      try {
+        await navigator.clipboard.writeText(customPrompt);
+        showToast("تم نسخ برومبت الـ AI بكل أسماء العناصر في الجدول!");
+      } catch (err) {
+        prompt("انسخ البرومبت التالي:", customPrompt);
+      }
+    });
+
+    function matchBulkJsonText(rawText) {
+      let cleaned = String(rawText || "").trim();
+      const fence = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) cleaned = fence[1].trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch (err) {
+        showToast("ملف JSON غير صالح: " + err.message, true);
+        return;
+      }
+      let list = Array.isArray(parsed)
+        ? parsed
+        : parsed && Array.isArray(parsed.items)
+        ? parsed.items
+        : parsed && parsed.items && typeof parsed.items === "object"
+        ? Object.values(parsed.items)
+        : [parsed];
+
+      const norm = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, "");
+      let matched = 0;
+      for (const row of state.bulkItems) {
+        const key = norm(row.title);
+        const found = list.find((it) => it && norm(it.title) === key);
+        if (found) {
+          const yr = found.year || (String(found.releaseDate || "").match(/\b(19\d\d|20\d\d)\b/) || [])[1];
+          if (yr) row.year = Number(yr);
+          row.details = found;
+          matched++;
+        }
+      }
+      renderBulkTable();
+      showToast(`تم ربط تفاصيل ${matched} عنصر من ملف الـ JSON بنجاح!`);
+    }
+
+    $("bulkPickJsonBtn").addEventListener("click", () => $("bulkJsonInput").click());
+    $("bulkPasteJsonBtn").addEventListener("click", () => openPasteJsonModal("bulk"));
+    $("bulkJsonInput").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (f) matchBulkJsonText(await f.text());
+      e.target.value = "";
+    });
+    const bulkJsonDrop = $("bulkJsonDropzone");
+    bulkJsonDrop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      bulkJsonDrop.style.borderColor = "var(--cyan)";
+    });
+    bulkJsonDrop.addEventListener("dragleave", () => {
+      bulkJsonDrop.style.borderColor = "var(--border)";
+    });
+    bulkJsonDrop.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      bulkJsonDrop.style.borderColor = "var(--border)";
+      const f = e.dataTransfer.files[0];
+      if (f) matchBulkJsonText(await f.text());
+    });
+
+    $("bulkSubmitBtn").addEventListener("click", async () => {
+      if (!state.bulkItems.length) {
+        showToast("اختر صور العناصر أولاً.", true);
+        return;
+      }
+      const missingSize = state.bulkItems.find(
+        (it) => it.sizeGB === "" || !Number.isFinite(Number(it.sizeGB)) || Number(it.sizeGB) < 0
+      );
+      if (missingSize) {
+        showToast(`اكتب الحجم (GB) للعنصر "${missingSize.title}"`, true);
+        return;
+      }
+
+      const btn = $("bulkSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري حفظ الكل وتحديث الموقع...";
+      try {
+        const target = $("bulkTarget").value;
+        const categoryId = $("bulkCategory").value;
+        const res = await fetch("/api/items/bulk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            target,
+            categoryId,
+            overwrite: $("bulkOverwrite").checked,
+            items: state.bulkItems.map((it) => ({
+              title: it.title.trim(),
+              year: it.year,
+              sizeGB: Number(it.sizeGB),
+              imageName: it.imageName.trim(),
+              imageBase64: it.imageBase64,
+              details: target === "library" ? it.details : null,
+            })),
+          }),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.error || "فشل الحفظ المتعدد");
+        showToast(out.message);
+        const count = state.bulkItems.length;
+        state.bulkItems = [];
+        renderBulkTable();
+        $("filterScope").value = target === "banner" ? "banner" : `cat:${categoryId}`;
+        await fetchAllData();
+        if ($("bulkAutoPublish").checked) {
+          await publishChanges(`Bulk add ${count} item(s)`);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ إضافة وحفظ الكل وتحديث الموقع";
+      }
+    });
+
+    fetchAllData();
+  </script>
+</body>
+</html>
