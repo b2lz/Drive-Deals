@@ -8,7 +8,18 @@ scriptDir = fso.GetParentFolderName(WScript.ScriptFullName)
 projectDir = fso.GetParentFolderName(scriptDir)
 shell.CurrentDirectory = projectDir
 
-nodeExe = "C:\Users\bo2lz\.unsloth\node\node.exe"
+Dim candidates
+nodeExe = ""
+candidates = Array( _
+    shell.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\nodejs\node.exe", _
+    "C:\Users\bo2lz\.unsloth\node\node.exe" _
+)
+For i = 0 To UBound(candidates)
+    If fso.FileExists(candidates(i)) Then
+        nodeExe = candidates(i)
+        Exit For
+    End If
+Next
 
 Function IsServerRunning()
     On Error Resume Next
