@@ -211,7 +211,7 @@ async function loadData() {
     // so a plain fetch can keep returning the previous deploy's file and
     // new items would silently not appear. Bypass the browser cache;
     // the CDN edge still applies its (short) own caching.
-    const res = await fetch("data.json?v=1796527162738", { cache: "no-store" });
+    const res = await fetch("data.json?v=1796527209098", { cache: "no-store" });
     if (!res.ok) throw new Error(`data.json responded with HTTP ${res.status}`);
     const raw = await res.json();
     const normalized = normalizeLibrary(raw);
@@ -1221,7 +1221,7 @@ async function loadBanner() {
   const bannerEl = document.getElementById("banner");
   if (!bannerEl) return;
   try {
-    const res = await fetch("banner/data.json?v=1796527162738", { cache: "no-store" });
+    const res = await fetch("banner/data.json?v=1796527209098", { cache: "no-store" });
     if (!res.ok) throw new Error(`banner/data.json responded with HTTP ${res.status}`);
     const raw = await res.json();
     bannerState.items = validateBannerItems(raw);

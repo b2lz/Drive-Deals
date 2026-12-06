@@ -426,7 +426,7 @@ async function main() {
     return;
   }
 
-  const data = await fetchJsonOrNull("data.json?v=1796527162738");
+  const data = await fetchJsonOrNull("data.json?v=1796527209098");
   if (!data) {
     setStatus("تعذّر تحميل بيانات المكتبة. تأكد من وجود ملف data.json.", true);
     return;
@@ -441,7 +441,7 @@ async function main() {
   // Details are per-category and optional: a category with no details file
   // yet still renders its basic page.
   const categoryId = found.categoryId || found.item.categoryId || "games";
-  const detailsFile = await fetchJsonOrNull(`details/${categoryId}.json?v=1796527162738`);
+  const detailsFile = await fetchJsonOrNull(`details/${categoryId}.json?v=1796527209098`);
   const details = (detailsFile && detailsFile.items && detailsFile.items[id]) || null;
 
   if (!details) {

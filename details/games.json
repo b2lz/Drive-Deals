@@ -42007,7 +42007,7 @@
       "matchScore": 1
     },
     "games/A Total War Saga - Troy.jpg": {
-      "title": "A Total War Saga - Troy",
+      "title": "A Total War Saga  Troy",
       "canonicalTitle": "A Total War Saga: TROY",
       "type": "game",
       "developer": "CREATIVE ASSEMBLY",
@@ -42034,17 +42034,13 @@
           "cpu": "Intel Core 2 Duo 3.0 GHz/Intel i7 8550U 1.80GHz",
           "ram": "ذاكرة الوصول العشوائي 4‏ GB",
           "gpu": "Nvidia GTX 460 1GB/AMD Radeon HD 5770 1 GB/Intel UHD Graphics 620",
-          "directx": "الإصدار 11، سعة",
-          "storage": "مساحة متوفرة قدرها 26‏ GB، ملحوظات إضافية: Microsoft no longer supports Windows 10 or older versions.",
-          "note": "نظام التشغيل *: Windows 7/8.1/10 64 Bit"
+          "storage": "مساحة متوفرة قدرها 26‏ GB، ملحوظات إضافية: Microsoft no longer supports Windows 10 or older versions."
         },
         "recommended": {
           "cpu": "Intel i5-6600 / Ryzen 5 2600X",
           "ram": "ذاكرة الوصول العشوائي 8‏ GB",
           "gpu": "Nvidia GTX 970 / AMD Radeon R9 270X 2 GB",
-          "directx": "الإصدار 11، سعة",
-          "storage": "مساحة متوفرة قدرها 26‏ GB، ملحوظات إضافية: Microsoft no longer supports Windows 10 or older versions.",
-          "note": "نظام التشغيل *: Windows 7/8.1/10 64 Bit"
+          "storage": "مساحة متوفرة قدرها 26‏ GB، ملحوظات إضافية: Microsoft no longer supports Windows 10 or older versions."
         }
       },
       "links": [
