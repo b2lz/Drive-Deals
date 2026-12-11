@@ -37302,16 +37302,12 @@
           "cpu": "Core 2 Duo 2GHz or equivalent",
           "ram": "ذاكرة الوصول العشوائي 3‏ GB",
           "gpu": "ATI or NVidia card w/ 512 MB RAM",
-          "directx": "الإصدار 9.0c، سعة التخزين: مساحة متوفرة قدرها 2‏ GB، بطاقة الصوت: Direct X 9.0c sound device، ملحوظات إضافية: Not recommended for Intel integrated graphics",
-          "note": "نظام التشغيل *: Windows XP Service Pack 3",
           "storage": "2 GB available space، Sound Card: Direct X 9.0c sound device"
         },
         "recommended": {
           "cpu": "Core 2 Duo 2.3 Ghz or equivalent",
           "ram": "ذاكرة الوصول العشوائي 4‏ GB",
           "gpu": "ATI or NVidia card w/ 1024 MB RAM",
-          "directx": "الإصدار 9.0c، سعة التخزين: مساحة متوفرة قدرها 2‏ GB، بطاقة الصوت: Direct X 9.0c sound device، ملحوظات إضافية: Not recommended for Intel integrated graphics",
-          "note": "نظام التشغيل *: Windows 7",
           "storage": "2 GB available space، Sound Card: Direct X 9.0c sound device"
         }
       },
