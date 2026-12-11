@@ -37358,15 +37358,12 @@
           "cpu": "Intel i3-4170",
           "ram": "ذاكرة الوصول العشوائي 4‏ GB",
           "gpu": "NVIDIA GTX 660 / ATI HD7870 - 1GB VRAM، سعة التخزين: مساحة متوفرة قدرها 140‏ GB",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت • نظام التشغيل *: 64bit OS - Windows 7",
           "storage": "140 GB available space"
         },
         "recommended": {
-          "os": "64bit OS - Windows 10",
           "cpu": "Intel i7 quad-core",
           "ram": "ذاكرة الوصول العشوائي 8‏ GB",
           "gpu": "NVidia GTX 760 / R9 270x - 4GB VRAM، سعة التخزين: مساحة متوفرة قدرها 140‏ GB",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت",
           "storage": "140 GB available space"
         }
       },
