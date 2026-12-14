@@ -43110,13 +43110,12 @@
         "minimum": {
           "cpu": "Intel(R) Pentium (R) 4 3.0 GHz or Intel (R) Core (TM) 2 E6300 or AMD Athlon (TM) 64 3000+ / Intel(R) Pentium (R) 4 3.0 GHz or Intel (R) Core (TM) 2 E6300 or AMD Athlon (TM) 64 3000+",
           "ram": "1 GB of RAM",
-          "os": "Windows XP(TM) and Windows Vista(R)",
           "storage": "8 GB of uncompressed hard disk space (plus 400 MB for the Windows(R) swap file and 12 KB free for saved games)"
         },
         "recommended": {
           "cpu": "Intel Core 2 Duo 3.0 GHz أو AMD Phenom II X3 720",
-          "gpu": "NVIDIA GeForce GTX 260 أو ATI Radeon HD 4870",
-          "ram": "2 جيجابايت"
+          "ram": "2 جيجابايت",
+          "gpu": "NVIDIA GeForce GTX 260 أو ATI Radeon HD 4870"
         }
       },
       "links": [
