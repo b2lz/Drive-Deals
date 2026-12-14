@@ -40967,16 +40967,12 @@
           "cpu": "2.4 GHz Quad Core",
           "ram": "ذاكرة الوصول العشوائي 4‏ GB",
           "gpu": "1GB AMD Radeon HD 7770, NVIDIA GeForce 650 or better",
-          "directx": "الإصدار 11، سعة التخزين: مساحة متوفرة قدرها 18‏ GB، بطاقة الصوت: DirectX Compatible، ملحوظات إضافية: Microsoft Visual C++ 2012 and 2015 Runtime Libraries, and Microsoft DirectX.",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت • نظام التشغيل *: Windows 7, 64-bit",
           "storage": "18 GB available space، Sound Card: DirectX Compatible"
         },
         "recommended": {
           "cpu": "3GHz Quad Core",
           "ram": "ذاكرة الوصول العشوائي 4‏ GB",
           "gpu": "2GB AMD Radeon HD R9 290, NVIDIA GeForce GTX 980 or better",
-          "directx": "الإصدار 11، سعة التخزين: مساحة متوفرة قدرها 18‏ GB، بطاقة الصوت: DirectX Compatible",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت • نظام التشغيل *: Windows 7 64bit / Windows 8.1 64bit / Windows 10 64bit",
           "storage": "18 GB available space، Sound Card: DirectX Compatible"
         }
       },
