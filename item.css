@@ -12,6 +12,15 @@
   overflow-x: hidden;
 }
 
+/* A tall scrolling article carrying backdrop-filter: blur(48px) allocates a
+   massive CoreAnimation surface on iOS Retina screens. Use a frosted dark
+   glass fill instead so item.html (and the in-page modal) never OOMs. */
+.item-detail.glass-panel {
+  background: rgba(10, 22, 44, 0.88);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /* ---------- Top bar ---------- */
 
 .item-topbar-inner {
@@ -172,9 +181,7 @@
   padding: 5px 14px;
   font-size: 0.82rem;
   color: var(--text-2);
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: var(--blur-sm);
-  -webkit-backdrop-filter: var(--blur-sm);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .item-chip-year {
@@ -201,10 +208,8 @@
   margin-bottom: 1.6rem;
   padding: 14px 18px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border-soft);
-  backdrop-filter: var(--blur-sm);
-  -webkit-backdrop-filter: var(--blur-sm);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }
 
@@ -367,11 +372,9 @@
 .item-req-card {
   padding: 1.2rem 1.4rem;
   border-radius: var(--radius-lg);
-  background: var(--glass-card);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--glass-border);
   border-top: 1px solid var(--glass-specular);
-  backdrop-filter: var(--blur-sm);
-  -webkit-backdrop-filter: var(--blur-sm);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
 }
 
@@ -409,14 +412,12 @@
   gap: 10px;
   padding: 13px 20px;
   border-radius: var(--radius-md);
-  background: var(--glass-card);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--glass-border);
   border-top: 1px solid var(--glass-specular);
   color: var(--brand-cyan);
   text-decoration: none;
   font-weight: 700;
-  backdrop-filter: var(--blur-sm);
-  -webkit-backdrop-filter: var(--blur-sm);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
   transition: background 0.22s, transform 0.22s, box-shadow 0.22s;
 }
@@ -508,5 +509,107 @@
   .item-back {
     padding: 9px 16px;
     font-size: 0.85rem;
+  }
+}
+
+/* ---------- In-page Item Details Modal ---------- */
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.item-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(3, 6, 15, 0.84);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.item-modal-shell {
+  width: 100%;
+  max-width: 1040px;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-modal-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 14, 30, 0.94);
+  border: 1px solid var(--glass-border);
+  border-top: 1px solid var(--glass-specular);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.item-modal-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-modal-select-btn {
+  padding: 9px 18px;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--brand-black);
+  background: linear-gradient(135deg, var(--brand-cyan), #ffffff);
+  box-shadow: 0 4px 16px rgba(53, 220, 255, 0.35);
+  transition: transform 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+
+.item-modal-select-btn.is-selected {
+  background: rgba(53, 220, 255, 0.16);
+  color: var(--brand-cyan);
+  box-shadow: inset 0 0 0 1px var(--brand-cyan);
+}
+
+.item-modal-open-page {
+  color: var(--text-3);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-soft);
+  white-space: nowrap;
+}
+
+.item-modal-open-page:hover {
+  color: var(--text);
+  border-color: var(--glass-border);
+}
+
+.item-modal-detail {
+  padding: clamp(1.2rem, 3.5vw, 2.4rem);
+}
+
+@media (max-width: 720px) {
+  .item-modal-open-page {
+    display: none;
+  }
+  .item-modal-select-btn {
+    padding: 8px 14px;
+    font-size: 0.8rem;
   }
 }

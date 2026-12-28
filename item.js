@@ -418,15 +418,38 @@ function readItemId() {
   return hashParams.get("id");
 }
 
+/**
+ * When the user opened item.html from the main library in the same tab,
+ * use history.back() so Safari restores the previous page instead of
+ * forcing a cold reload of index.html.
+ */
+function wireBackLink() {
+  const backLink = document.getElementById("back-link");
+  if (!backLink) return;
+  backLink.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (window.history.length > 1 && document.referrer) {
+      try {
+        const ref = new URL(document.referrer);
+        if (ref.origin === window.location.origin) {
+          event.preventDefault();
+          window.history.back();
+        }
+      } catch {}
+    }
+  });
+}
+
 /** Entry point: read the id, load both JSON files, render. */
 async function main() {
+  wireBackLink();
   const id = readItemId();
   if (!id) {
     setStatus("لم يتم تحديد عنصر. اكتب العنوان في الرابط أو ارجع للمكتبة.", true);
     return;
   }
 
-  const data = await fetchJsonOrNull("data.json?v=1797829680595");
+  const data = await fetchJsonOrNull("data.json?v=1798478792720");
   if (!data) {
     setStatus("تعذّر تحميل بيانات المكتبة. تأكد من وجود ملف data.json.", true);
     return;
@@ -441,7 +464,7 @@ async function main() {
   // Details are per-category and optional: a category with no details file
   // yet still renders its basic page.
   const categoryId = found.categoryId || found.item.categoryId || "games";
-  const detailsFile = await fetchJsonOrNull(`details/${categoryId}.json?v=1797829680595`);
+  const detailsFile = await fetchJsonOrNull(`details/${categoryId}.json?v=1798478792720`);
   const details = (detailsFile && detailsFile.items && detailsFile.items[id]) || null;
 
   if (!details) {

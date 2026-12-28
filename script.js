@@ -211,7 +211,7 @@ async function loadData() {
     // so a plain fetch can keep returning the previous deploy's file and
     // new items would silently not appear. Bypass the browser cache;
     // the CDN edge still applies its (short) own caching.
-    const res = await fetch("data.json?v=1797829680595", { cache: "no-store" });
+    const res = await fetch("data.json?v=1798478792720", { cache: "no-store" });
     if (!res.ok) throw new Error(`data.json responded with HTTP ${res.status}`);
     const raw = await res.json();
     const normalized = normalizeLibrary(raw);
@@ -246,7 +246,79 @@ const state = {
   sizeFilter: { min: null, max: null },
   yearFilter: { min: null, max: null },
   driveCapacityGB: 0,
+  isCustomDrive: false,
+  currentView: "drive",
 };
+
+// ============================================================
+// Session state persistence (sessionStorage)
+// Keeps the customer's drive capacity, selections, active category,
+// filters, loaded batch count, and scroll position across reloads or
+// back-navigation (especially when iOS Safari evicts a tab from RAM).
+// ============================================================
+const SESSION_STORAGE_KEY = "dd_session_v1";
+let saveSessionTimer = null;
+let isHydrating = true;
+
+function getSessionStore() {
+  try {
+    return typeof window !== "undefined" && window.sessionStorage ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSessionState() {
+  if (isHydrating) return;
+  const store = getSessionStore();
+  if (!store) return;
+  try {
+    const payload = {
+      v: 1,
+      view: state.currentView === "success" ? "drive" : state.currentView,
+      driveCapacityGB: state.driveCapacityGB,
+      isCustomDrive: state.isCustomDrive,
+      selectedIds: [...state.selectedItems.keys()],
+      activeCategoryId: state.activeCategoryId,
+      searchTerm: state.searchTerm,
+      sizeFilter: state.sizeFilter,
+      yearFilter: state.yearFilter,
+      renderedCount,
+      scrollY: typeof window !== "undefined" ? Math.round(window.scrollY || 0) : 0,
+    };
+    store.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Private mode / quota exceeded — degrade silently.
+  }
+}
+
+function scheduleSaveSession() {
+  if (isHydrating) return;
+  clearTimeout(saveSessionTimer);
+  saveSessionTimer = setTimeout(saveSessionState, 180);
+}
+
+function loadSessionState() {
+  const store = getSessionStore();
+  if (!store) return null;
+  try {
+    const raw = store.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.v === 1 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearSessionState() {
+  clearTimeout(saveSessionTimer);
+  const store = getSessionStore();
+  if (!store) return;
+  try {
+    store.removeItem(SESSION_STORAGE_KEY);
+  } catch {}
+}
 
 function itemById(id) {
   return state.mediaItems.find((item) => item.id === id);
@@ -303,7 +375,7 @@ function normalizeSearchText(raw) {
     .replace(/[\u064a\u06cc]/g, "\u064a") // ى ى(Persian ی) → ي
     .replace(/\u0629/g, "\u0647") // ة → ه
     .replace(/\u0621/g, "") // ء (often dropped while typing)
-    .replace(/[\u0660-\u0669]/g, (ch) => String("\u0660".indexOf(ch))); // ٠-٩ → 0-9
+    .replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x0660)); // ٠-٩ → 0-9
   return text.replace(/\s+/g, " ").trim();
 }
 
@@ -432,18 +504,22 @@ const views = {
   success: document.getElementById("success-view"),
 };
 
-function showView(name) {
+function showView(name, options = {}) {
+  state.currentView = name;
   for (const [key, el] of Object.entries(views)) {
     if (el) el.hidden = key !== name;
   }
   const dock = document.getElementById("summary-bar");
   if (dock) dock.hidden = name !== "gallery";
-  window.scrollTo({ top: 0, behavior: "instant" });
+  if (!options.preserveScroll) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
   syncDockSpacing();
   // The tab strip is measured with getBoundingClientRect, so it
   // reports 0 while the gallery is still hidden. Re-check the
   // arrows once it is actually visible.
   if (name === "gallery") updateCategoryScrollButtons();
+  if (!options.skipSave) scheduleSaveSession();
 }
 
 /**
@@ -608,21 +684,85 @@ function selectCategory(categoryId) {
   applyFilters();
 }
 
-function renderCards() {
+// 1x1 transparent GIF used to release off-screen card image bitmaps from
+// WebKit/iOS GPU memory without triggering error events or layout shifts.
+const EMPTY_IMG =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+let renderedCount = 0;
+let isLoadingBatch = false;
+let scrollObserver = null;
+let imageRecycler = null;
+
+function ensureImageRecycler() {
+  if (imageRecycler || typeof IntersectionObserver === "undefined") return imageRecycler;
+  imageRecycler = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const card = entry.target;
+        const img = card.querySelector(".card-img");
+        if (!img || !img.dataset.src || card.classList.contains("unavailable")) continue;
+        if (entry.isIntersecting) {
+          if (img.dataset.unloaded === "1") {
+            img.dataset.unloaded = "0";
+            img.src = img.dataset.src;
+          }
+        } else if (img.dataset.unloaded !== "1") {
+          img.dataset.unloaded = "1";
+          img.src = EMPTY_IMG;
+        }
+      }
+    },
+    {
+      root: null,
+      // Keep ~1.5 screens above and below decoded; unload everything farther away.
+      rootMargin: "1200px 0px",
+      threshold: 0,
+    }
+  );
+  return imageRecycler;
+}
+
+function observeCardImage(card) {
+  const observer = ensureImageRecycler();
+  if (observer && card) observer.observe(card);
+}
+
+function releaseGalleryImages(gallery) {
+  if (!gallery) return;
+  const cards = gallery.querySelectorAll(".card");
+  for (const card of cards) {
+    if (imageRecycler) imageRecycler.unobserve(card);
+    const img = card.querySelector(".card-img");
+    if (img) {
+      img.dataset.unloaded = "1";
+      img.src = EMPTY_IMG;
+    }
+  }
+}
+
+function renderCards(initialCount) {
   const gallery = document.getElementById("gallery");
   const loadMoreBtn = document.getElementById("load-more-btn");
   const noResults = document.getElementById("no-results");
   const clearSearchBtn = document.getElementById("clear-search-btn");
 
   const items = visibleItems();
-  renderedCount = Math.min(BATCH_SIZE, items.length);
+  const targetCount =
+    typeof initialCount === "number" && initialCount > BATCH_SIZE ? initialCount : BATCH_SIZE;
+  renderedCount = Math.min(targetCount, items.length);
 
+  releaseGalleryImages(gallery);
   gallery.innerHTML = "";
   const fragment = document.createDocumentFragment();
+  const created = [];
   for (let i = 0; i < renderedCount; i++) {
-    fragment.appendChild(createCard(items[i]));
+    const card = createCard(items[i]);
+    created.push(card);
+    fragment.appendChild(card);
   }
   gallery.appendChild(fragment);
+  for (const card of created) observeCardImage(card);
 
   loadMoreBtn.hidden = renderedCount >= items.length;
 
@@ -639,11 +779,8 @@ function renderCards() {
 
   clearSearchBtn.hidden = state.searchTerm === "";
   updateSummary();
+  scheduleSaveSession();
 }
-
-let renderedCount = 0;
-let isLoadingBatch = false;
-let scrollObserver = null;
 
 function renderNextBatch() {
   const gallery = document.getElementById("gallery");
@@ -658,10 +795,14 @@ function renderNextBatch() {
   }
 
   const fragment = document.createDocumentFragment();
+  const created = [];
   for (let i = renderedCount; i < renderedCount + nextCount; i++) {
-    fragment.appendChild(createCard(items[i]));
+    const card = createCard(items[i]);
+    created.push(card);
+    fragment.appendChild(card);
   }
   gallery.appendChild(fragment);
+  for (const card of created) observeCardImage(card);
   renderedCount += nextCount;
 
   if (loadMoreBtn) {
@@ -670,6 +811,7 @@ function renderNextBatch() {
   }
   if (items.length === 0) noResults.hidden = true;
   updateSummary();
+  scheduleSaveSession();
 }
 
 function triggerNextBatch() {
@@ -706,26 +848,37 @@ function initInfiniteScroll() {
       }
     );
     scrollObserver.observe(loadMoreBtn);
+  } else {
+    // Scroll event fallback ONLY where IntersectionObserver is unavailable.
+    // Avoiding per-frame getBoundingClientRect() during iOS momentum scroll
+    // eliminates synchronous layout thrashing.
+    let scrollTicking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          scrollTicking = false;
+          const galleryView = document.getElementById("gallery-view");
+          if (!galleryView || galleryView.hidden) return;
+          if (!loadMoreBtn || loadMoreBtn.hidden) return;
+
+          const rect = loadMoreBtn.getBoundingClientRect();
+          if (rect.top <= window.innerHeight + 600) {
+            triggerNextBatch();
+          }
+        });
+      },
+      { passive: true }
+    );
   }
 
-  // Scroll event fallback for fast flicks and environments without IntersectionObserver
-  let scrollTicking = false;
+  // Lightweight passive scroll listener to remember scroll position for session restore.
   window.addEventListener(
     "scroll",
     () => {
-      if (scrollTicking) return;
-      scrollTicking = true;
-      requestAnimationFrame(() => {
-        scrollTicking = false;
-        const galleryView = document.getElementById("gallery-view");
-        if (!galleryView || galleryView.hidden) return;
-        if (!loadMoreBtn || loadMoreBtn.hidden) return;
-
-        const rect = loadMoreBtn.getBoundingClientRect();
-        if (rect.top <= window.innerHeight + 600) {
-          triggerNextBatch();
-        }
-      });
+      if (state.currentView === "gallery") scheduleSaveSession();
     },
     { passive: true }
   );
@@ -758,8 +911,11 @@ function createCard(item) {
   const image = document.createElement("img");
   // Item ids are shaped like "<categoryId>/<image>", which is exactly
   // the file path under assets/ — one folder per category.
+  const imgUrl = `assets/${item.id}`;
   image.className = "card-img";
-  image.src = `assets/${item.id}`;
+  image.dataset.src = imgUrl;
+  image.dataset.unloaded = "0";
+  image.src = imgUrl;
   image.alt = item.title;
   image.loading = "lazy";
   image.decoding = "async";
@@ -767,7 +923,10 @@ function createCard(item) {
   // as images stream in on a slow connection. 2:3 matches the poster covers.
   image.width = 400;
   image.height = 600;
-  image.addEventListener("error", () => markImageUnavailable(card, item));
+  image.addEventListener("error", () => {
+    if (image.dataset.unloaded === "1" || image.getAttribute("src") === EMPTY_IMG) return;
+    markImageUnavailable(card, item);
+  });
 
   const scrim = document.createElement("span");
   scrim.className = "card-scrim";
@@ -837,16 +996,494 @@ function createDetailsButton(item) {
   link.textContent = "التفاصيل";
   link.setAttribute("aria-label", `تفاصيل ${item.title}`);
   link.addEventListener("click", (event) => {
-    // Left click only — leave modified clicks to the browser.
-    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+    // Left click opens the instant in-page details modal (no full-page
+    // reload or lost scroll on iPhone); modified / middle clicks still
+    // open item.html in a new tab.
+    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
       event.stopPropagation();
+      openItemModal(item);
     }
   });
-  // Keyboard users tabbing to the link should not toggle the card.
+  // Keyboard users tabbing to the link open the modal without toggling the card.
   link.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      openItemModal(item);
+    }
   });
   return link;
+}
+
+// ============================================================
+// In-page Item Details Modal + Single-Category Details Cache
+// Opens game/film details instantly over the gallery so iPhone
+// Safari never reloads the library or loses scroll/selections.
+// ============================================================
+
+const MODAL_REQ_LABELS = {
+  os: "نظام التشغيل",
+  cpu: "المعالج",
+  ram: "الذاكرة (RAM)",
+  gpu: "كارت الشاشة",
+  directx: "DirectX",
+  storage: "مساحة التخزين",
+  note: "ملاحظة",
+  notes: "ملاحظة",
+  vram: "VRAM",
+};
+
+const MODAL_FACT_LABELS = {
+  developer: "المطوّر",
+  publisher: "الناشر",
+  director: "المخرج / الإدارة",
+  directors: "المخرجون",
+  writer: "السيناريو",
+  writers: "الكتّاب",
+  releaseDate: "تاريخ الإصدار",
+  platforms: "المنصات",
+  genres: "التصنيف",
+  modes: "أوضاع اللعب",
+  engine: "محرك اللعبة",
+  series: "السلسلة",
+  ageRating: "التصنيف العمري",
+  languages: "اللغات",
+  duration: "المدة",
+  cast: "طاقم التمثيل",
+  rating: "التقييم",
+  episodes: "عدد الحلقات",
+  seasons: "عدد المواسم",
+  studio: "الاستوديو",
+  studios: "الاستوديوهات",
+  networks: "شبكات البث",
+  creators: "المؤلف / Creator",
+  status: "الحالة",
+};
+
+const MODAL_EXTRA_LABELS = {
+  priceUsd: "السعر عند الإطلاق",
+  steamReview: "تقييم Steam",
+  metacritic: "تقييم Metacritic",
+  needsRequirements: "ملاحظة المواصفات",
+  needsSummary: "ملاحظة نبذة",
+  requirementsSource: "مصدر المواصفات",
+  salesNote: "المبيعات",
+  budgetEur: "ميزانية التطوير",
+  platformReleaseNotes: "تواريخ الإصدار حسب المنصة",
+  performanceNote: "ملاحظة أداء",
+  priceNote: "ملاحظة السعر",
+  directors: "المخرجون",
+  steamDeck: "Steam Deck",
+  previousTitle: "الاسم السابق",
+  publisherHistory: "تاريخ الناشر",
+  originalGame: "اللعبة الأصلية",
+  definitiveEdition: "النسخة Definitive",
+  titleMismatch: "ملاحظة على العنوان",
+  steamAppId: "رقم التطبيق على Steam",
+  steamPeakPlayers: "أعلى عدد لاعبين متزامن",
+  steamPeakDate: "تاريخ أعلى عدد لاعبين",
+  note: "ملاحظة",
+  dlc: "محتويات إضافية (DLC)",
+  unratedEdition: "نسخة بدون تصنيف",
+  vrEdition: "نسخة الواقع الافتراضي",
+  publishersNote: "ملاحظة الناشر",
+};
+
+// Keep at most ONE category's details JSON in RAM at a time so switching
+// categories never accumulates multiple multi-megabyte JSON objects.
+const detailsCache = {
+  categoryId: null,
+  items: null,
+  pendingCategoryId: null,
+  pendingPromise: null,
+};
+
+let activeModalItem = null;
+let modalHistoryPushed = false;
+
+async function loadCategoryDetails(categoryId) {
+  if (!categoryId) return null;
+  if (detailsCache.categoryId === categoryId) return detailsCache.items;
+  if (detailsCache.pendingCategoryId === categoryId && detailsCache.pendingPromise) {
+    return detailsCache.pendingPromise;
+  }
+
+  const reqPromise = (async () => {
+    try {
+      const res = await fetch(`details/${encodeURIComponent(categoryId)}.json?v=1798478792720`);
+      if (!res.ok) return null;
+      const doc = await res.json();
+      const map = doc && doc.items && typeof doc.items === "object" ? doc.items : null;
+      detailsCache.categoryId = categoryId;
+      detailsCache.items = map;
+      return map;
+    } catch {
+      return null;
+    } finally {
+      if (detailsCache.pendingCategoryId === categoryId) {
+        detailsCache.pendingCategoryId = null;
+        detailsCache.pendingPromise = null;
+      }
+    }
+  })();
+
+  detailsCache.pendingCategoryId = categoryId;
+  detailsCache.pendingPromise = reqPromise;
+  return reqPromise;
+}
+
+function modalFormatReleaseDate(value) {
+  if (!value) return null;
+  const s = String(value).trim();
+  const m = s.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (m) {
+    const months = [
+      "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+    ];
+    const month = months[Number(m[2]) - 1] || m[2];
+    return m[3] ? `${Number(m[3])} ${month} ${m[1]}` : `${month} ${m[1]}`;
+  }
+  return s;
+}
+
+function modalJoinList(value) {
+  if (Array.isArray(value)) return value.filter(Boolean).join("، ");
+  if (value && typeof value === "object") return Object.values(value).join("، ");
+  return value || null;
+}
+
+function modalAddFact(list, label, value) {
+  if (value === null || value === undefined || value === "") return;
+  const dt = document.createElement("dt");
+  dt.textContent = label;
+  const dd = document.createElement("dd");
+  dd.textContent = String(value);
+  dd.setAttribute("dir", "auto");
+  list.append(dt, dd);
+}
+
+function modalMakeChip(text, extraClass) {
+  const li = document.createElement("li");
+  li.className = `item-chip${extraClass ? " " + extraClass : ""}`;
+  li.textContent = text;
+  return li;
+}
+
+function modalSelectTab(panelId) {
+  const modal = document.getElementById("item-modal");
+  if (!modal) return;
+  modal.querySelectorAll(".item-tab").forEach((tab) => {
+    const active = tab.id === `modal-tab-${panelId}`;
+    tab.setAttribute("aria-selected", String(active));
+    tab.classList.toggle("is-active", active);
+  });
+  modal.querySelectorAll(".item-panel").forEach((panel) => {
+    panel.hidden = panel.id !== panelId;
+  });
+}
+
+function modalRenderRequirements(requirements) {
+  const grid = document.getElementById("modal-item-req-grid");
+  if (!grid) return 0;
+  grid.textContent = "";
+  const presets = [
+    { key: "minimum", title: "المواصفات الدنيا" },
+    { key: "recommended", title: "المواصفات الموصى بها" },
+  ];
+  let rendered = 0;
+  for (const preset of presets) {
+    const data = requirements && requirements[preset.key];
+    if (!data || typeof data !== "object") continue;
+    rendered++;
+    const card = document.createElement("div");
+    card.className = "item-req-card";
+    const heading = document.createElement("h4");
+    heading.className = "item-req-title";
+    heading.textContent = preset.title;
+    card.append(heading);
+    const list = document.createElement("dl");
+    list.className = "item-req-list";
+    for (const key of Object.keys(MODAL_REQ_LABELS)) {
+      const value = data[key];
+      if (value === null || value === undefined || value === "") continue;
+      modalAddFact(list, MODAL_REQ_LABELS[key], value);
+    }
+    card.append(list);
+    grid.append(card);
+  }
+  const notes = requirements && requirements.notes;
+  if (notes) {
+    const noteCard = document.createElement("div");
+    noteCard.className = "item-req-card item-req-note";
+    const heading = document.createElement("h4");
+    heading.className = "item-req-title";
+    heading.textContent = "ملاحظات";
+    const body = document.createElement("p");
+    body.textContent = notes;
+    noteCard.append(heading, body);
+    grid.append(noteCard);
+    rendered++;
+  }
+  return rendered;
+}
+
+function syncModalSelectButton() {
+  const btn = document.getElementById("modal-select-btn");
+  if (!btn || !activeModalItem) return;
+  const isSel = state.selectedItems.has(activeModalItem.id);
+  btn.classList.toggle("is-selected", isSel);
+  btn.textContent = isSel ? "✓ مضاف للقرص" : "+ أضف للقرص";
+}
+
+function renderModalItem(item, details) {
+  const d = details || {};
+  const categoryName = item.category ? item.category.name : "المكتبة";
+
+  setText("modal-item-category", categoryName);
+  const cover = document.getElementById("modal-item-cover");
+  if (cover) {
+    cover.src = `assets/${item.id}`;
+    cover.alt = item.title;
+  }
+
+  setText("modal-item-title", d.canonicalTitle || item.title);
+  const subtitle = document.getElementById("modal-item-subtitle");
+  if (subtitle) {
+    if (d.canonicalTitle && d.canonicalTitle !== item.title) {
+      subtitle.textContent = `مسجّل في المكتبة باسم: ${item.title}`;
+      subtitle.hidden = false;
+    } else {
+      subtitle.textContent = "";
+      subtitle.hidden = true;
+    }
+  }
+
+  const chips = document.getElementById("modal-item-chips");
+  if (chips) {
+    chips.textContent = "";
+    const year = (d.releaseDate || "").slice(0, 4) || (item.year ? String(item.year) : "");
+    if (year) chips.append(modalMakeChip(year, "item-chip-year"));
+    for (const genre of d.genres || []) chips.append(modalMakeChip(genre));
+  }
+
+  const quick = document.getElementById("modal-item-quickfacts");
+  if (quick) {
+    quick.textContent = "";
+    if (d.developer) modalAddFact(quick, MODAL_FACT_LABELS.developer, d.developer);
+    if (d.publisher) modalAddFact(quick, MODAL_FACT_LABELS.publisher, d.publisher);
+    if (d.releaseDate) modalAddFact(quick, MODAL_FACT_LABELS.releaseDate, modalFormatReleaseDate(d.releaseDate));
+    if (d.rating) modalAddFact(quick, MODAL_FACT_LABELS.rating, d.rating);
+    if (d.studio) modalAddFact(quick, MODAL_FACT_LABELS.studio, d.studio);
+    else if (d.studios) modalAddFact(quick, MODAL_FACT_LABELS.studio, modalJoinList(d.studios));
+    if (d.creators) modalAddFact(quick, MODAL_FACT_LABELS.creators, modalJoinList(d.creators));
+    quick.hidden = quick.children.length === 0;
+  }
+
+  setText("modal-item-size", formatSize(item.sizeGB));
+
+  const summary = d.summaryAr || d.summaryEn || "";
+  setText("modal-item-summary", summary || "لا يوجد وصف مفصل لهذا العنصر حتى الآن.");
+
+  const facts = document.getElementById("modal-item-facts");
+  if (facts) {
+    facts.textContent = "";
+    modalAddFact(facts, MODAL_FACT_LABELS.developer, d.developer);
+    modalAddFact(facts, MODAL_FACT_LABELS.publisher, d.publisher);
+    modalAddFact(facts, MODAL_FACT_LABELS.director, d.director);
+    modalAddFact(facts, MODAL_FACT_LABELS.directors, modalJoinList(d.directors));
+    modalAddFact(facts, MODAL_FACT_LABELS.writer, d.writer);
+    modalAddFact(facts, MODAL_FACT_LABELS.writers, modalJoinList(d.writers));
+    modalAddFact(facts, MODAL_FACT_LABELS.releaseDate, modalFormatReleaseDate(d.releaseDate));
+    modalAddFact(facts, MODAL_FACT_LABELS.platforms, modalJoinList(d.platforms));
+    modalAddFact(facts, MODAL_FACT_LABELS.genres, modalJoinList(d.genres));
+    modalAddFact(facts, MODAL_FACT_LABELS.modes, modalJoinList(d.modes));
+    modalAddFact(facts, MODAL_FACT_LABELS.engine, d.engine);
+    modalAddFact(facts, MODAL_FACT_LABELS.series, d.series);
+    modalAddFact(facts, MODAL_FACT_LABELS.ageRating, d.ageRating);
+    modalAddFact(facts, MODAL_FACT_LABELS.languages, modalJoinList(d.languages));
+    modalAddFact(facts, MODAL_FACT_LABELS.duration, d.duration);
+    modalAddFact(facts, MODAL_FACT_LABELS.cast, modalJoinList(d.cast));
+    modalAddFact(facts, MODAL_FACT_LABELS.rating, d.rating);
+    modalAddFact(facts, MODAL_FACT_LABELS.episodes, d.episodes);
+    modalAddFact(facts, MODAL_FACT_LABELS.seasons, d.seasons);
+    modalAddFact(facts, MODAL_FACT_LABELS.studio, d.studio);
+    modalAddFact(facts, MODAL_FACT_LABELS.studios, modalJoinList(d.studios));
+    modalAddFact(facts, MODAL_FACT_LABELS.networks, modalJoinList(d.networks));
+    modalAddFact(facts, MODAL_FACT_LABELS.creators, modalJoinList(d.creators));
+    modalAddFact(facts, MODAL_FACT_LABELS.status, d.status);
+  }
+
+  const extraBlock = document.getElementById("modal-extra-block");
+  const extraList = document.getElementById("modal-item-extra");
+  let extraCount = 0;
+  if (extraList) {
+    extraList.textContent = "";
+    for (const [key, value] of Object.entries(d.extra || {})) {
+      if (value === null || value === undefined || value === "") continue;
+      modalAddFact(extraList, MODAL_EXTRA_LABELS[key] || key, modalJoinList(value));
+      extraCount++;
+    }
+    if (d.needsRequirements && !d.requirements) {
+      modalAddFact(
+        extraList,
+        MODAL_EXTRA_LABELS.needsRequirements,
+        "مواصفات التشغيل غير متاحة من مصدر موثوق لهذه اللعبة."
+      );
+      extraCount++;
+    }
+    if (d.needsSummary && !(d.summaryAr || d.summaryEn)) {
+      modalAddFact(
+        extraList,
+        MODAL_EXTRA_LABELS.needsSummary,
+        "المعلومات متاحة بالعنوان ومواصفات التشغيل فقط؛ لم يُعثر على نبذة موثوقة."
+      );
+      extraCount++;
+    }
+  }
+  if (extraBlock) extraBlock.hidden = extraCount === 0;
+
+  const tabs = document.getElementById("modal-item-tabs");
+  const links = document.getElementById("modal-item-links");
+  if (tabs && links) {
+    tabs.textContent = "";
+    links.textContent = "";
+    const available = [{ id: "modal-panel-overview", label: "نظرة عامة" }];
+    const reqCount = modalRenderRequirements(d.requirements);
+    if (reqCount > 0) available.push({ id: "modal-panel-requirements", label: "مواصفات التشغيل" });
+    for (const link of d.links || []) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.textContent = link.label || link.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      li.append(a);
+      links.append(li);
+    }
+    if (links.children.length > 0) available.push({ id: "modal-panel-sources", label: "المصادر" });
+
+    for (const tabInfo of available) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "item-tab";
+      btn.textContent = tabInfo.label;
+      btn.setAttribute("role", "tab");
+      btn.id = `modal-tab-${tabInfo.id}`;
+      btn.setAttribute("aria-controls", tabInfo.id);
+      btn.setAttribute("aria-selected", "false");
+      btn.addEventListener("click", () => modalSelectTab(tabInfo.id));
+      tabs.append(btn);
+    }
+    modalSelectTab(available[0].id);
+  }
+
+  const statusBox = document.getElementById("modal-item-status");
+  const detailBox = document.getElementById("modal-item-detail");
+  if (statusBox) statusBox.hidden = true;
+  if (detailBox) detailBox.hidden = false;
+  syncModalSelectButton();
+}
+
+async function openItemModal(item) {
+  const modal = document.getElementById("item-modal");
+  if (!modal || !item) {
+    window.location.href = `item.html#id=${encodeURIComponent(item.id)}`;
+    return;
+  }
+
+  activeModalItem = item;
+  const openPageLink = document.getElementById("modal-open-page");
+  if (openPageLink) openPageLink.href = `item.html#id=${encodeURIComponent(item.id)}`;
+  syncModalSelectButton();
+
+  const statusBox = document.getElementById("modal-item-status");
+  const detailBox = document.getElementById("modal-item-detail");
+  const catId = (item.category && item.category.id) || item.id.split("/")[0] || "games";
+
+  const alreadyCached = detailsCache.categoryId === catId;
+  if (alreadyCached) {
+    renderModalItem(item, (detailsCache.items && detailsCache.items[item.id]) || null);
+  } else {
+    if (detailBox) detailBox.hidden = true;
+    if (statusBox) {
+      statusBox.textContent = "جارٍ تحميل التفاصيل…";
+      statusBox.hidden = false;
+    }
+  }
+
+  const wasHidden = modal.hidden;
+  modal.hidden = false;
+  modal.scrollTop = 0;
+  document.body.classList.add("modal-open");
+
+  if (wasHidden && !modalHistoryPushed) {
+    try {
+      window.history.pushState({ ddModal: item.id }, "");
+      modalHistoryPushed = true;
+    } catch {}
+  }
+
+  if (!alreadyCached) {
+    const map = await loadCategoryDetails(catId);
+    if (!activeModalItem || activeModalItem.id !== item.id || modal.hidden) return;
+    renderModalItem(item, (map && map[item.id]) || null);
+  }
+}
+
+function closeItemModal(fromPopState = false) {
+  const modal = document.getElementById("item-modal");
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove("modal-open");
+  activeModalItem = null;
+
+  const cover = document.getElementById("modal-item-cover");
+  if (cover) cover.src = EMPTY_IMG;
+
+  if (!fromPopState && modalHistoryPushed) {
+    modalHistoryPushed = false;
+    try {
+      window.history.back();
+    } catch {}
+  }
+}
+
+function bindItemModal() {
+  const modal = document.getElementById("item-modal");
+  if (!modal) return;
+
+  const closeBtn = document.getElementById("modal-close-btn");
+  if (closeBtn) closeBtn.addEventListener("click", () => closeItemModal(false));
+
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeItemModal(false);
+  });
+
+  const selectBtn = document.getElementById("modal-select-btn");
+  if (selectBtn) {
+    selectBtn.addEventListener("click", () => {
+      if (!activeModalItem) return;
+      const nowSelected = toggleSelection(activeModalItem);
+      const card = document.querySelector(`.card[data-id="${CSS.escape(activeModalItem.id)}"]`);
+      if (card) setCardSelected(card, activeModalItem, nowSelected);
+      syncModalSelectButton();
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) {
+      closeItemModal(false);
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    if (!modal.hidden) {
+      modalHistoryPushed = false;
+      closeItemModal(true);
+    }
+  });
 }
 
 /**
@@ -973,6 +1610,12 @@ const soundFX = {
       const gain = ctx.createGain();
 
       osc.type = "sine";
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          gain.disconnect();
+        } catch {}
+      };
       if (selected) {
         osc.frequency.setValueAtTime(560, now);
         osc.frequency.exponentialRampToValueAtTime(840, now + 0.07);
@@ -1013,6 +1656,12 @@ const soundFX = {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            gain.disconnect();
+          } catch {}
+        };
         osc.frequency.setValueAtTime(freq, now + start);
         gain.gain.setValueAtTime(0.12, now + start);
         gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
@@ -1039,6 +1688,12 @@ const soundFX = {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sawtooth";
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            gain.disconnect();
+          } catch {}
+        };
         osc.frequency.setValueAtTime(180, now + startOffset);
         osc.frequency.linearRampToValueAtTime(125, now + startOffset + 0.09);
         gain.gain.setValueAtTime(0.16, now + startOffset);
@@ -1075,6 +1730,7 @@ function toggleSelection(item) {
     soundFX.playCardSelect(true);
   }
   updateSummary();
+  scheduleSaveSession();
   return state.selectedItems.has(item.id);
 }
 
@@ -1221,7 +1877,7 @@ async function loadBanner() {
   const bannerEl = document.getElementById("banner");
   if (!bannerEl) return;
   try {
-    const res = await fetch("banner/data.json?v=1797829680595", { cache: "no-store" });
+    const res = await fetch("banner/data.json?v=1798478792720", { cache: "no-store" });
     if (!res.ok) throw new Error(`banner/data.json responded with HTTP ${res.status}`);
     const raw = await res.json();
     bannerState.items = validateBannerItems(raw);
@@ -1521,6 +2177,7 @@ function showBannerSlide(i) {
 function startBannerRotation() {
   stopBannerRotation();
   if (bannerState.items.length < 2) return;
+  if (typeof document !== "undefined" && document.hidden) return;
   if (
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -1590,19 +2247,34 @@ function renderDriveOptions() {
       pill.setAttribute("aria-checked", on ? "true" : "false");
     }
     if (value === CUSTOM_DRIVE_SIZE_VALUE) {
+      state.isCustomDrive = true;
       customRow.hidden = false;
       state.driveCapacityGB = parseDriveSizeGB(customInput.value);
       customPreview.textContent = state.driveCapacityGB > 0 ? "يعادل " + formatSize(state.driveCapacityGB) : "";
     } else {
+      state.isCustomDrive = false;
       customRow.hidden = true;
       customPreview.textContent = "";
       state.driveCapacityGB = parseDriveSizeGB(value);
     }
     startBtn.disabled = state.driveCapacityGB <= 0;
     updateSummary();
+    scheduleSaveSession();
   }
 
   customInput.addEventListener("input", () => selectDrivePill(CUSTOM_DRIVE_SIZE_VALUE));
+
+  // Exposed so session restoration can re-select the saved drive size cleanly.
+  renderDriveOptions.applySaved = (capacityGB, isCustom) => {
+    if (!capacityGB || capacityGB <= 0) return;
+    const isPreset = !isCustom && DRIVE_SIZES_GB.some((o) => o.value === capacityGB);
+    if (isPreset) {
+      selectDrivePill(capacityGB);
+    } else {
+      customInput.value = String(capacityGB);
+      selectDrivePill(CUSTOM_DRIVE_SIZE_VALUE);
+    }
+  };
 
   // Default: the first fixed size (320 GB) is preselected so the
   // customer can start immediately.
@@ -1974,6 +2646,7 @@ function bindFlow() {
     state.selectedItems.clear();
     document.querySelectorAll(".card.selected").forEach((card) => setCardSelected(card, null, false));
     updateSummary();
+    scheduleSaveSession();
   });
 
   document.getElementById("load-more-btn").addEventListener("click", () => {
@@ -2017,6 +2690,7 @@ function bindFlow() {
 }
 
 function startNewOrder() {
+  clearSessionState();
   soundFX.playNavConfirm();
   state.selectedItems.clear();
   state.searchTerm = "";
@@ -2078,7 +2752,99 @@ function bindDockSpacing() {
   window.addEventListener("orientationchange", syncDockSpacing, { passive: true });
 }
 
+function bindLifecycleEvents() {
+  // Pause banner rotation ONLY while the tab is hidden (screen off / app switched)
+  // and resume immediately when visible again. Also flush session state before
+  // iOS Safari suspends or evicts the tab.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopBannerRotation();
+      saveSessionState();
+    } else {
+      startBannerRotation();
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    stopBannerRotation();
+    saveSessionState();
+    if (soundFX.ctx && soundFX.ctx.state === "running") {
+      soundFX.ctx.suspend().catch(() => {});
+    }
+  });
+
+  window.addEventListener("pageshow", () => {
+    if (!document.hidden) startBannerRotation();
+  });
+}
+
+function restoreSessionIfPresent(saved) {
+  if (!saved) return false;
+
+  if (saved.driveCapacityGB > 0 && typeof renderDriveOptions.applySaved === "function") {
+    renderDriveOptions.applySaved(saved.driveCapacityGB, Boolean(saved.isCustomDrive));
+  }
+
+  if (Array.isArray(saved.selectedIds)) {
+    state.selectedItems.clear();
+    for (const id of saved.selectedIds) {
+      const it = itemById(id);
+      if (it) state.selectedItems.set(it.id, it);
+    }
+  }
+
+  if (saved.activeCategoryId && state.categories.some((c) => c.id === saved.activeCategoryId)) {
+    state.activeCategoryId = saved.activeCategoryId;
+  }
+
+  if (typeof saved.searchTerm === "string") {
+    state.searchTerm = saved.searchTerm;
+    const searchInput = document.getElementById("search-input");
+    if (searchInput) searchInput.value = saved.searchTerm;
+  }
+
+  if (saved.sizeFilter && typeof saved.sizeFilter === "object") {
+    state.sizeFilter = {
+      min: typeof saved.sizeFilter.min === "number" ? saved.sizeFilter.min : null,
+      max: typeof saved.sizeFilter.max === "number" ? saved.sizeFilter.max : null,
+    };
+    const minIn = document.getElementById("filter-min-input");
+    const maxIn = document.getElementById("filter-max-input");
+    if (minIn) minIn.value = state.sizeFilter.min !== null ? String(state.sizeFilter.min) : "";
+    if (maxIn) maxIn.value = state.sizeFilter.max !== null ? String(state.sizeFilter.max) : "";
+  }
+
+  if (saved.yearFilter && typeof saved.yearFilter === "object") {
+    state.yearFilter = {
+      min: typeof saved.yearFilter.min === "number" ? saved.yearFilter.min : null,
+      max: typeof saved.yearFilter.max === "number" ? saved.yearFilter.max : null,
+    };
+    const yMinIn = document.getElementById("filter-year-min-input");
+    const yMaxIn = document.getElementById("filter-year-max-input");
+    if (yMinIn) yMinIn.value = state.yearFilter.min !== null ? String(state.yearFilter.min) : "";
+    if (yMaxIn) yMaxIn.value = state.yearFilter.max !== null ? String(state.yearFilter.max) : "";
+  }
+
+  renderCategoryBar();
+  renderCards(saved.renderedCount);
+  updateActiveFilterChip();
+  updateActiveYearFilterChip();
+  updateSummary();
+  updateBannerAddState();
+
+  if (saved.view && saved.view !== "drive" && state.driveCapacityGB > 0) {
+    showView("gallery", { preserveScroll: true, skipSave: true });
+    if (typeof saved.scrollY === "number" && saved.scrollY > 0) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: saved.scrollY, behavior: "instant" });
+      });
+    }
+  }
+  return true;
+}
+
 function init() {
+  const savedSession = loadSessionState();
   soundFX.init();
   renderDriveOptions();
   bindSearch();
@@ -2088,18 +2854,24 @@ function init() {
   bindFlow();
   bindCategoryPills();
   bindCategoryScroll();
+  bindItemModal();
   initInfiniteScroll();
   bindDockSpacing();
-  showView("drive");
+  bindLifecycleEvents();
+  showView("drive", { skipSave: true });
   loadBanner();
   loadData().then(() => {
     state.activeCategoryId = state.categories[0] ? state.categories[0].id : null;
     buildBannerTitleIndex();
-    renderCategoryBar();
-    applyFilters();
-    updateActiveFilterChip();
-    updateSummary();
-    updateBannerAddState();
+    if (!restoreSessionIfPresent(savedSession)) {
+      renderCategoryBar();
+      applyFilters();
+      updateActiveFilterChip();
+      updateActiveYearFilterChip();
+      updateSummary();
+      updateBannerAddState();
+    }
+    isHydrating = false;
   });
 }
 
@@ -2120,5 +2892,11 @@ if (typeof window !== "undefined") {
     validateLibrary,
     findLibraryItemByTitle,
     visibleItems,
+    openItemModal,
+    closeItemModal,
+    saveSessionState,
+    loadSessionState,
+    clearSessionState,
+    EMPTY_IMG,
   };
 }

@@ -31,7 +31,8 @@
     onload="this.media='all'; this.onload=null;"
   />
 
-  <link rel="stylesheet" href="style.css?v=1797829680595" />
+  <link rel="stylesheet" href="style.css?v=1798478792720" />
+  <link rel="stylesheet" href="item.css?v=1798478792720" />
 </head>
 
 <body>
@@ -373,9 +374,90 @@
     </div>
   </footer>
 
+  <!-- ============ In-page Item Details Modal ============ -->
+  <div
+    id="item-modal"
+    class="item-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-item-title"
+    hidden
+  >
+    <div class="item-modal-shell">
+      <div class="item-modal-bar">
+        <button type="button" class="item-back" id="modal-close-btn">
+          <span class="item-back-icon" aria-hidden="true"></span>
+          <span>رجوع للمكتبة</span>
+        </button>
+        <div class="item-modal-bar-actions">
+          <a class="item-modal-open-page" id="modal-open-page" href="item.html" target="_blank" rel="noopener">صفحة مستقلة ↗</a>
+          <button type="button" class="item-modal-select-btn" id="modal-select-btn">+ أضف للقرص</button>
+        </div>
+      </div>
+
+      <div class="item-status glass-card" id="modal-item-status" role="status" hidden>جارٍ تحميل التفاصيل…</div>
+
+      <article class="item-detail glass-panel item-modal-detail" id="modal-item-detail" hidden>
+        <section class="item-hero">
+          <div class="item-hero-art">
+            <img id="modal-item-cover" class="item-cover" alt="" loading="eager" decoding="async" />
+          </div>
+
+          <div class="item-hero-info">
+            <p class="item-category" id="modal-item-category"></p>
+            <h2 class="item-title" id="modal-item-title" dir="auto"></h2>
+            <p class="item-subtitle" id="modal-item-subtitle" dir="auto" hidden></p>
+
+            <ul class="item-chips" id="modal-item-chips"></ul>
+
+            <dl class="item-quickfacts" id="modal-item-quickfacts"></dl>
+
+            <div class="item-size-box">
+              <span class="item-size-label">الحجم المطلوب للتحميل</span>
+              <span class="item-size-value" id="modal-item-size"></span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="item-tabs" id="modal-item-tabs" role="tablist" aria-label="أقسام التفاصيل"></nav>
+
+        <section class="item-panel" id="modal-panel-overview" role="tabpanel" hidden>
+          <div class="item-block">
+            <h3 class="item-block-title">الملخص</h3>
+            <p class="item-summary" id="modal-item-summary" dir="auto"></p>
+          </div>
+
+          <div class="item-block">
+            <h3 class="item-block-title">معلومات أساسية</h3>
+            <dl class="item-facts" id="modal-item-facts"></dl>
+          </div>
+
+          <div class="item-block" id="modal-extra-block" hidden>
+            <h3 class="item-block-title">معلومات إضافية</h3>
+            <dl class="item-facts" id="modal-item-extra"></dl>
+          </div>
+        </section>
+
+        <section class="item-panel" id="modal-panel-requirements" role="tabpanel" hidden>
+          <p class="item-note">
+            المتطلبات أدناه تخص النسخة المذكورة في كل بطاقة، وتختلف بين المنصات — بعض العناوين إصدار كونسول حصري بلا نسخة PC.
+          </p>
+          <div class="item-req-grid" id="modal-item-req-grid"></div>
+        </section>
+
+        <section class="item-panel" id="modal-panel-sources" role="tabpanel" hidden>
+          <p class="item-note">
+            البيانات مأخوذة من مصادر رسمية ومواقع متخصصة. الروابط تفتح في نافذة جديدة.
+          </p>
+          <ul class="item-links" id="modal-item-links"></ul>
+        </section>
+      </article>
+    </div>
+  </div>
+
   <!-- defer: the parser keeps building the page while script.js downloads,
        so first paint no longer waits on 75 KB of JavaScript. init() still runs
        after the DOM is parsed, exactly as it did. -->
-  <script src="script.js?v=1797829680595" defer></script>
+  <script src="script.js?v=1798478792720" defer></script>
 </body>
 </html>

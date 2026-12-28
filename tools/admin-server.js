@@ -91,13 +91,13 @@ function sanitizeImageName(name) {
   return base.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
 }
 
-// The Admin UI converts .ico uploads to JPEG in the browser before sending them.
-// Keep the on-disk extension consistent with the bytes even if the name field
-// was edited by hand after the conversion.
+// The Admin UI converts .ico/.png/.webp uploads to JPEG in the browser before
+// sending them. Keep the on-disk extension consistent with the bytes even if
+// the name field was edited by hand after the conversion.
 function normalizeImageName(imageName, imageBase64) {
   const name = sanitizeImageName(imageName);
-  if (/\.ico$/i.test(name) && /^data:image\/jpeg[;,]/i.test(String(imageBase64 || ""))) {
-    return name.replace(/\.ico$/i, ".jpg");
+  if (/\.(ico|png|webp)$/i.test(name) && /^data:image\/jpeg[;,]/i.test(String(imageBase64 || ""))) {
+    return name.replace(/\.(ico|png|webp)$/i, ".jpg");
   }
   return name;
 }

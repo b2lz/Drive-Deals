@@ -970,27 +970,54 @@
       return new Blob([bytes], { type: mime });
     }
 
-    // Convert .ico to .jpg in the browser so the server receives a real JPG.
-    // The dark background keeps transparent icon pixels from turning into ugly black.
-    function icoToJpegFile(file) {
+    // Optimize uploaded images in the browser before saving:
+    //   - Library covers: max 480x640, JPEG (quality 0.85) — prevents multi-MB
+    //     high-res posters from exhausting iOS Safari RAM.
+    //   - Banner slides: max 1280x720, JPEG (quality 0.86).
+    //   - Always converts .ico/.png/.webp for library items to real .jpg.
+    function optimizeImageFile(file, target = "library") {
       return new Promise((resolve, reject) => {
+        const isBanner = target === "banner";
+        const maxW = isBanner ? 1280 : 480;
+        const maxH = isBanner ? 720 : 640;
+        const quality = isBanner ? 0.86 : 0.85;
+        const isJpg = /\.jpe?g$/i.test(file.name) && /^image\/jpe?g$/i.test(file.type || "image/jpeg");
+
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
           try {
-            const width = img.naturalWidth || img.width;
-            const height = img.naturalHeight || img.height;
-            if (!width || !height) throw new Error("تعذّر قراءة أبعاد ملف الـ ICO.");
+            const natW = img.naturalWidth || img.width;
+            const natH = img.naturalHeight || img.height;
+            if (!natW || !natH) throw new Error("تعذّر قراءة أبعاد الصورة.");
+
+            const needsResize = natW > maxW || natH > maxH;
+            const needsFormat = isIcoFile(file) || (!isBanner && !isJpg);
+            const needsCompress = file.size > (isBanner ? 220 : 120) * 1024;
+
+            if (!needsResize && !needsFormat && !needsCompress) {
+              resolve({ file, optimized: false });
+              return;
+            }
+
+            const scale = Math.min(1, maxW / natW, maxH / natH);
+            const width = Math.max(1, Math.round(natW * scale));
+            const height = Math.max(1, Math.round(natH * scale));
             const canvas = document.createElement("canvas");
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext("2d");
             ctx.fillStyle = "#040711";
             ctx.fillRect(0, 0, width, height);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
             ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
-            const name = file.name.replace(/\.ico$/i, "") + ".jpg";
-            resolve(new File([dataUrlToBlob(dataUrl)], name, { type: "image/jpeg" }));
+
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const base = file.name.replace(/\.[^.]+$/, "");
+            const newName = base + ".jpg";
+            const outFile = new File([dataUrlToBlob(dataUrl)], newName, { type: "image/jpeg" });
+            resolve({ file: outFile, optimized: true, width, height });
           } catch (err) {
             reject(err);
           } finally {
@@ -999,18 +1026,20 @@
         };
         img.onerror = () => {
           URL.revokeObjectURL(objectUrl);
-          reject(new Error("تعذّر فتح ملف الـ ICO."));
+          reject(new Error("تعذّر فتح ملف الصورة."));
         };
         img.src = objectUrl;
       });
     }
 
-    async function prepareImageFile(file) {
+    async function prepareImageFile(file, target = "library") {
       if (!file) return null;
-      if (!isIcoFile(file)) return file;
-      const converted = await icoToJpegFile(file);
-      showToast(`تم تحويل ${file.name} إلى ${converted.name} بصيغة JPG تلقائياً.`);
-      return converted;
+      const res = await optimizeImageFile(file, target);
+      if (res.optimized) {
+        const kb = Math.round(res.file.size / 1024);
+        showToast(`تم تجهيز وضغط ${res.file.name} (${res.width}×${res.height} — ${kb} KB) تلقائياً.`);
+      }
+      return res.file;
     }
 
     async function refreshGitStatus() {
@@ -1321,7 +1350,7 @@
     async function handlePickedFile(file) {
       if (!file) return;
       try {
-        const prepared = await prepareImageFile(file);
+        const prepared = await prepareImageFile(file, state.target);
         if (!prepared) return;
         state.pickedFileExt = getFileExtension(prepared.name);
         state.addImageBase64 = await fileToBase64(prepared);
@@ -1658,11 +1687,12 @@ ${itemsList}
       const f = e.target.files[0];
       if (!f) return;
       try {
-        const prepared = await prepareImageFile(f);
+        const target = (state.editContext && state.editContext.target) || "library";
+        const prepared = await prepareImageFile(f, target);
         if (!prepared) return;
         state.editImageBase64 = await fileToBase64(prepared);
-        // Keep the stored filename in sync with the converted JPG.
-        if (isIcoFile(f)) {
+        // Keep the stored filename in sync when converted to JPG.
+        if (/\.jpg$/i.test(prepared.name) && !/\.jpe?g$/i.test($("editImageName").value.trim())) {
           const current = $("editImageName").value.trim();
           const baseName = current.replace(/\.[^.]+$/, "") || prepared.name.replace(/\.[^.]+$/, "");
           $("editImageName").value = baseName + ".jpg";
@@ -1803,10 +1833,11 @@ ${itemsList}
         (f) => isIcoFile(f) || String(f.type || "").startsWith("image/")
       );
       if (!files.length) return;
+      const bulkTarget = $("bulkTarget") ? $("bulkTarget").value : "library";
       const added = [];
       for (const file of files) {
         try {
-          const prepared = await prepareImageFile(file);
+          const prepared = await prepareImageFile(file, bulkTarget);
           if (!prepared) continue;
           const ext = getFileExtension(prepared.name);
           const title = prepared.name.replace(/\.[^.]+$/, "");
