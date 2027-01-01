@@ -17204,21 +17204,15 @@
       "summaryEn": "Discover a vast, haunted kingdom in Hollow Knight: Silksong! Explore, fight and survive as you ascend to the peak of a land ruled by silk and song.",
       "requirements": {
         "minimum": {
-          "os": "Windows 10 version 21H1 (build 19043) or newer",
           "cpu": "Intel Core i3-3240, AMD FX-4300",
           "ram": "ذاكرة الوصول العشوائي 4‏ GB",
           "gpu": "GeForce GTX 560 Ti (1GB), Radeon HD 7750 (1GB)",
-          "directx": "الإصدار 10، سعة التخزين: مساحة متوفرة قدرها 8‏ GB",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت",
           "storage": "8 GB available space"
         },
         "recommended": {
-          "os": "Windows 10 version 21H1 (build 19043) or newer",
           "cpu": "Intel Core i5-3470",
           "ram": "ذاكرة الوصول العشوائي 8‏ GB",
           "gpu": "GeForce GTX 1050 (2GB), Radeon R9 380 (2GB)",
-          "directx": "الإصدار 10، سعة التخزين: مساحة متوفرة قدرها 8‏ GB",
-          "note": "تتطلب معالجًا ونظام تشغيل بقدرة 64 بت",
           "storage": "8 GB available space"
         }
       },
