@@ -16339,6 +16339,13 @@
           "year": 2023
         },
         {
+          "id": "games/Attack on Titan 3.jpg",
+          "title": "Attack on Titan 3",
+          "image": "Attack on Titan 3.jpg",
+          "sizeGB": 64.1,
+          "year": 2018
+        },
+        {
           "id": "games/Avatar - Frontiers of Pandora.jpg",
           "title": "Avatar - Frontiers of Pandora",
           "image": "Avatar - Frontiers of Pandora.jpg",
@@ -18418,6 +18425,13 @@
           "year": 2022
         },
         {
+          "id": "games/FINAL FANTASY RESONANCE.jpg",
+          "title": "FINAL FANTASY RESONANCE",
+          "image": "FINAL FANTASY RESONANCE.jpg",
+          "sizeGB": 9.9,
+          "year": 2026
+        },
+        {
           "id": "games/Final Fantasy VII - Remake Intergrade.jpg",
           "title": "Final Fantasy VII - Remake Intergrade",
           "image": "Final Fantasy VII - Remake Intergrade.jpg",
@@ -18964,6 +18978,13 @@
           "year": 2018
         },
         {
+          "id": "games/Guns of Eschaton.jpg",
+          "title": "Guns of Eschaton",
+          "image": "Guns of Eschaton.jpg",
+          "sizeGB": 31.5,
+          "year": 2026
+        },
+        {
           "id": "games/GYLT.jpg",
           "title": "GYLT",
           "image": "GYLT.jpg",
@@ -19025,6 +19046,13 @@
           "image": "Halo The Master Chief Collection.jpg",
           "sizeGB": 34.14,
           "year": 2019
+        },
+        {
+          "id": "games/Halo Wars 2.jpg",
+          "title": "Halo Wars 2",
+          "image": "Halo Wars 2.jpg",
+          "sizeGB": 15.6,
+          "year": 2017
         },
         {
           "id": "games/Handball 21.jpg",
@@ -20644,6 +20672,13 @@
           "year": 2005
         },
         {
+          "id": "games/Nickelodeon Kart Racers 2.jpg",
+          "title": "Nickelodeon Kart Racers 2",
+          "image": "Nickelodeon Kart Racers 2.jpg",
+          "sizeGB": 5.4,
+          "year": 2020
+        },
+        {
           "id": "games/NieR - Automata.jpg",
           "title": "NieR - Automata",
           "image": "NieR - Automata.jpg",
@@ -21286,6 +21321,13 @@
           "image": "Rayman Legends.jpg",
           "sizeGB": 6.06,
           "year": 2013
+        },
+        {
+          "id": "games/Rayman Legends Retold.jpg",
+          "title": "Rayman Legends Retold",
+          "image": "Rayman Legends Retold.jpg",
+          "sizeGB": 15.5,
+          "year": 2026
         },
         {
           "id": "games/Ready or Not.jpg",
@@ -22926,6 +22968,13 @@
           "year": 2019
         },
         {
+          "id": "games/The Talos Principle 2.jpg",
+          "title": "The Talos Principle 2",
+          "image": "The Talos Principle 2.jpg",
+          "sizeGB": 96,
+          "year": 2023
+        },
+        {
           "id": "games/The Technomancer.jpg",
           "title": "The Technomancer",
           "image": "The Technomancer.jpg",
@@ -23652,6 +23701,20 @@
           "image": "WWE 2K19.jpg",
           "sizeGB": 30.57,
           "year": 2018
+        },
+        {
+          "id": "games/WWE 2K20.jpg",
+          "title": "WWE 2K20",
+          "image": "WWE 2K20.jpg",
+          "sizeGB": 57,
+          "year": 2019
+        },
+        {
+          "id": "games/WWE 2K22.jpg",
+          "title": "WWE 2K22",
+          "image": "WWE 2K22.jpg",
+          "sizeGB": 56.5,
+          "year": 2022
         },
         {
           "id": "games/WWE 2K24.jpg",

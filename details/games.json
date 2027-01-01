@@ -59646,6 +59646,231 @@
           "storage": "14 GB"
         }
       }
+    },
+    "games/Attack on Titan 3.jpg": {
+      "title": "Attack on Titan 3",
+      "type": "game",
+      "releaseDate": "2018-07-23",
+      "summaryAr": "تواجه الإنسانية تهديداً داخلياً أشد خطورة من العمالقة، حيث تتكشف أسرار العائلة المالكة وتضطر فرقة الاستطلاع للقتال ضد بشر مثلهم لكشف حقيقة الأسوار.",
+      "director": "Masashi Koizuka",
+      "rating": "9.0/10",
+      "seasons": "موسم واحد (مقسّم إلى جزأين)",
+      "genres": [
+        "أكشن",
+        "خيال مظلم",
+        "دراما",
+        "أنمي"
+      ],
+      "platforms": [
+        "Crunchyroll",
+        "Funimation",
+        "Hulu"
+      ],
+      "cast": [
+        "Yuki Kaji",
+        "Yui Ishikawa",
+        "Marina Inoue",
+        "Hiroshi Kamiya"
+      ]
+    },
+    "games/FINAL FANTASY RESONANCE.jpg": {
+      "title": "FINAL FANTASY RESONANCE",
+      "type": "game",
+      "releaseDate": "2026",
+      "summaryAr": "عنوان غير مُصدر رسمياً أو غير معروف في قاعدة بيانات الألعاب الحالية."
+    },
+    "games/Guns of Eschaton.jpg": {
+      "title": "Guns of Eschaton",
+      "type": "game",
+      "releaseDate": "2026",
+      "summaryAr": "عنوان غير مُصدر رسمياً أو غير معروف في قاعدة بيانات الألعاب الحالية."
+    },
+    "games/Halo Wars 2.jpg": {
+      "title": "Halo Wars 2",
+      "type": "game",
+      "releaseDate": "2017-02-21",
+      "summaryAr": "لعبة استراتيجية في الوقت الحقيقي تدور أحداثها في عالم Halo، حيث يقود طاقم سفينة Spirit of Fire معركة مصيرية ضد فصيل المنفيين (The Banished).",
+      "developer": "343 Industries, Creative Assembly",
+      "publisher": "Microsoft Studios",
+      "genres": [
+        "استراتيجية في الوقت الحقيقي",
+        "خيال علمي"
+      ],
+      "platforms": [
+        "PC",
+        "Xbox One"
+      ],
+      "modes": [
+        "لاعب واحد",
+        "متعدد اللاعبين",
+        "تعاوني"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel i5-2500 / AMD FX-4350",
+          "ram": "6 GB",
+          "gpu": "NVIDIA GeForce GTX 650 Ti / AMD Radeon HD 7750",
+          "storage": "25 GB"
+        },
+        "recommended": {
+          "cpu": "Intel Core i5-4690K / AMD FX-8350",
+          "ram": "8 GB",
+          "gpu": "NVIDIA GeForce GTX 1060 / AMD Radeon RX 480",
+          "storage": "25 GB"
+        }
+      }
+    },
+    "games/Nickelodeon Kart Racers 2.jpg": {
+      "title": "Nickelodeon Kart Racers 2",
+      "type": "game",
+      "releaseDate": "2020-10-06",
+      "summaryAr": "لعبة سباقات كارت جماعية تضم أشهر شخصيات نيكلوديون مثل سبونج بوب وسلاحف النينجا، مع مجموعة واسعة من الحلبات والتخصيصات.",
+      "developer": "Bamtang Games",
+      "publisher": "GameMill Entertainment",
+      "genres": [
+        "سباقات",
+        "أكشن",
+        "عائلي"
+      ],
+      "platforms": [
+        "PC",
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch"
+      ],
+      "modes": [
+        "لاعب واحد",
+        "متعدد اللاعبين"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-2300 / AMD Ryzen 3 1200",
+          "ram": "8 GB",
+          "gpu": "NVIDIA GeForce GTX 660 / AMD Radeon HD 7870",
+          "storage": "5 GB"
+        },
+        "recommended": {
+          "cpu": "Intel Core i5-4460 / AMD Ryzen 5 1400",
+          "ram": "8 GB",
+          "gpu": "NVIDIA GeForce GTX 960 / AMD Radeon R9 280",
+          "storage": "5 GB"
+        }
+      }
+    },
+    "games/Rayman Legends Retold.jpg": {
+      "title": "Rayman Legends Retold",
+      "type": "game",
+      "releaseDate": "2026",
+      "summaryAr": "عنوان غير مُصدر رسمياً بهذا الاسم في قاعدة بيانات الألعاب الحالية (النسخة الأصلية هي Rayman Legends الصادرة عام 2013)."
+    },
+    "games/The Talos Principle 2.jpg": {
+      "title": "The Talos Principle 2",
+      "type": "game",
+      "releaseDate": "2023-11-02",
+      "summaryAr": "لعبة ألغاز فلسفية من منظور الشخص الأول تدور في عالم يقطنه الروبوتات بعد انقراض البشر، حيث تستكشف أسئلة الوجود والوعي في جزيرة غامضة.",
+      "developer": "Croteam",
+      "publisher": "Devolver Digital",
+      "genres": [
+        "ألغاز",
+        "مغامرة",
+        "خيال علمي"
+      ],
+      "platforms": [
+        "PC",
+        "PlayStation 5",
+        "Xbox Series X/S"
+      ],
+      "modes": [
+        "لاعب واحد"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "4 core CPU @ 2.5 GHz (AMD Ryzen 5 1400 / Intel Core i3-10100)",
+          "ram": "8 GB",
+          "gpu": "4 GB VRAM (Radeon RX 470 / GeForce GTX 970)",
+          "storage": "75 GB"
+        },
+        "recommended": {
+          "cpu": "8 core CPU @ 3.0 GHz (AMD Ryzen 7 3700X / Intel Core i7-10700)",
+          "ram": "16 GB",
+          "gpu": "8 GB VRAM (Radeon RX 6800 / GeForce RTX 3070)",
+          "storage": "75 GB"
+        }
+      }
+    },
+    "games/WWE 2K22.jpg": {
+      "title": "WWE 2K22",
+      "type": "game",
+      "releaseDate": "2022-03-11",
+      "summaryAr": "عودة قوية لسلسلة المصارعة الحرة بمحرك لعب مُعاد تصميمه، وأطوار مميزة مثل 2K Showcase الخاص بري ميستيريو وطور MyGM لإدارة العروض.",
+      "developer": "Visual Concepts",
+      "publisher": "2K",
+      "genres": [
+        "رياضة",
+        "قتال",
+        "محاكاة"
+      ],
+      "platforms": [
+        "PC",
+        "PlayStation 4",
+        "PlayStation 5",
+        "Xbox One",
+        "Xbox Series X/S"
+      ],
+      "modes": [
+        "لاعب واحد",
+        "متعدد اللاعبين"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-3550 / AMD FX 8150",
+          "ram": "8 GB",
+          "gpu": "NVIDIA GeForce GTX 1060 / AMD Radeon RX 480",
+          "storage": "60 GB"
+        },
+        "recommended": {
+          "cpu": "Intel i7-4790 / AMD FX 8350",
+          "ram": "16 GB",
+          "gpu": "NVIDIA GeForce GTX 1070 / AMD Radeon RX 580",
+          "storage": "60 GB"
+        }
+      }
+    },
+    "games/WWE 2K20.jpg": {
+      "title": "WWE 2K20",
+      "type": "game",
+      "releaseDate": "2019-10-22",
+      "summaryAr": "لعبة مصارعة حرة تضم أبرز نجوم WWE مع طور 2K Showcase الذي يركز على مسيرة Four Horsewomen، وطور MyCAREER مشترك لبطل وبطلة.",
+      "developer": "Visual Concepts",
+      "publisher": "2K",
+      "genres": [
+        "رياضة",
+        "قتال",
+        "محاكاة"
+      ],
+      "platforms": [
+        "PC",
+        "PlayStation 4",
+        "Xbox One"
+      ],
+      "modes": [
+        "لاعب واحد",
+        "متعدد اللاعبين"
+      ],
+      "requirements": {
+        "minimum": {
+          "cpu": "Intel Core i5-3550 / AMD FX 8150",
+          "ram": "4 GB",
+          "gpu": "NVIDIA GeForce GTX 680 / AMD Radeon HD 7970",
+          "storage": "50 GB"
+        },
+        "recommended": {
+          "cpu": "Intel Core i7 3770 / AMD FX-8350",
+          "ram": "8 GB",
+          "gpu": "NVIDIA GeForce GTX 970 / AMD Radeon R9 290X",
+          "storage": "50 GB"
+        }
+      }
     }
   }
 }
